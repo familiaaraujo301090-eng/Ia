@@ -7,11 +7,12 @@ aqui = Path(__file__).parent
 postar = aqui.parent / "postar"
 LOTE4 = {113: "jo", 114: "setenta", 115: "alexandre3", 116: "sapo", 117: "sanders", 118: "ratos",
          119: "prego", 120: "pescador", 121: "viuva", 122: "marshmallow"}
-FE = {"jo", "viuva", "davi", "jose", "pedro", "prodigo", "jonas", "alexandre3"}
+ANIME = {"naruto", "tanjiro", "kakashi", "gojo", "goku", "itachi", "nanami", "zoro"}
+FE = {"moises", "judas", "jo", "viuva", "davi", "jose", "pedro", "prodigo", "jonas", "alexandre3"}
 
 def mapa():
     m = dict(LOTE4)
-    for f in aqui.glob("prompts-lote*.json"):
+    for f in aqui.glob("prompts-*.json"):
         for k, v in json.load(open(f)).items():
             m[v["num"]] = k
     m.update({k: v for k, v in json.load(open(aqui / "mapa-videos.json")).items()} if (aqui / "mapa-videos.json").exists() else {})
@@ -32,7 +33,8 @@ def codificar(orig, dest, vel=1.0, mb=9.5):
     return d, dest.stat().st_size / 1e6
 
 m = mapa()
-for n in map(int, sys.argv[1:]):
+SO_TEXTO = "--so-texto" in sys.argv
+for n in [int(a) for a in sys.argv[1:] if a.isdigit()]:
     orig = next(postar.glob(f"{n}-*.mp4"))
     k = m.get(n)
     pasta = next(aqui.glob(f"*-{k}-criasse")) if k else None
@@ -41,8 +43,13 @@ for n in map(int, sys.argv[1:]):
     primeira = re.split(r"(?<=[.?!])\s", falas[0].replace("*", ""))[0]
     gancho = re.sub(r"[\[\]]", "", cfg.get("gancho", "")).replace("|", " ").strip()
     tags = "#fe #biblia #jesus #reflexao" if k in FE else "#reflexao #historia #motivacao #lamparina"
-    desc = f"{gancho.capitalize()}… 🕯️\n\n{tags}"
+    resto = falas[0].replace("*", "")[len(primeira):].strip() or (falas[1].replace("*", "") if len(falas) > 1 else "")
+    if "criasse" in orig.stem and k:
+        tags = f"#{k} " + ("#anime #reflexao #fe" if k in ANIME else "#reflexao #fe #lamparina")
+    desc = f"{resto} 🕯️\n\n{tags}"
     (postar / f"{orig.stem}.txt").write_text(f"TITULO: {primeira}\n\nDESCRICAO:\n{desc}\n", encoding="utf-8")
+    if SO_TEXTO:
+        continue
     d0 = dur(orig)
     di, mi = codificar(orig, postar / "instagram" / orig.name)
     vel = round(min(1.25, max(1.08, d0 / 38)), 3)
