@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THEUS — Barbearia Buri SP | Fade, Corte e Barba</title>
+<meta name="description" content="Theus Barbearia no centro de Buri, SP. Fade, navalhado, freestyle, barba e luzes. 5 estrelas no Google. Agende pelo WhatsApp.">
+<meta property="og:title" content="THEUS — Barbearia Buri SP">
+<meta property="og:description" content="Fade, freestyle e barba no centro de Buri. Agende pelo WhatsApp.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0b0b; --ink-2:#151515; --concrete:#d9d6cf; --paper:#efece4;
+  --acid:#c6ff00; --hazard:#ff4d00; --muted:#8a8780; --line:#2a2a2a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--ink);color:var(--paper);font-family:"Space Mono",monospace;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+/* grão de filme */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.display{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+.tag{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+
+/* NAV */
+.nav{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;mix-blend-mode:difference}
+.logo{font-family:"Anton";font-size:1.6rem;letter-spacing:.02em}
+.logo sup{font-family:"Space Mono";font-size:.55rem;vertical-align:top;margin-left:2px}
+.nav ul{display:flex;gap:22px;list-style:none}
+.nav ul a{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase}
+.nav ul a:hover{text-decoration:line-through}
+@media(max-width:720px){.nav ul{display:none}}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;border-bottom:3px solid var(--acid)}
+.hero-img{position:absolute;inset:0;background:#1a1a1a center/cover no-repeat;filter:grayscale(1) contrast(1.15)}
+.hero-img img{width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.2) 30%,rgba(0,0,0,.92))}
+.hero-in{position:relative;z-index:2;padding:120px 0 40px}
+.hero h1{font-size:clamp(5rem,22vw,19rem);color:var(--paper)}
+.hero h1 .out{color:var(--acid)}
+.hero-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.hero p{max-width:420px;font-size:.95rem;line-height:1.55;color:var(--concrete)}
+.sticker{position:absolute;z-index:3;right:6%;top:18%;transform:rotate(9deg);background:var(--acid);color:var(--ink);
+  padding:14px 18px;font-family:"Archivo Black";font-size:clamp(.9rem,2vw,1.2rem);text-transform:uppercase;line-height:1.05;
+  box-shadow:6px 6px 0 var(--ink);text-align:center}
+.sticker small{display:block;font-family:"Space Mono";font-size:.65rem;letter-spacing:.12em}
+.spray{position:absolute;z-index:3;left:4%;top:24%;font-family:"Permanent Marker";color:var(--hazard);
+  font-size:clamp(1.6rem,4vw,3rem);transform:rotate(-8deg);text-shadow:0 0 18px rgba(255,77,0,.35)}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--acid);color:var(--ink);padding:16px 22px;
+  font-family:"Archivo Black";text-transform:uppercase;font-size:.95rem;border:2px solid var(--acid);transition:.15s}
+.btn:hover{background:transparent;color:var(--acid)}
+.btn.ghost{background:transparent;color:var(--paper);border-color:var(--paper)}
+.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+
+/* TICKER / FITA */
+.tape{background:var(--hazard);color:var(--ink);overflow:hidden;white-space:nowrap;border-block:3px solid var(--ink);
+  transform:rotate(-1.5deg);margin:-14px -10px 0;position:relative;z-index:5}
+.tape.alt{background:var(--acid);transform:rotate(1.2deg);margin:0 -10px}
+.track{display:inline-block;padding:12px 0;animation:run 28s linear infinite;font-family:"Anton";font-size:1.5rem;letter-spacing:.04em}
+.track span{margin:0 22px}
+@keyframes run{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* SEÇÕES */
+section{padding:110px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:46px;
+  border-bottom:1px solid var(--line);padding-bottom:18px}
+.sec-head h2{font-size:clamp(3rem,9vw,7.5rem)}
+.sec-head .tag{color:var(--muted)}
+.acid{color:var(--acid)}
+
+/* DROP — SERVIÇOS COMO PRODUTOS */
+.drop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.item{background:var(--ink);padding:22px;display:flex;flex-direction:column;gap:14px;min-height:250px;position:relative;transition:background .15s}
+.item:hover{background:var(--ink-2)}
+.item:hover .price{color:var(--acid)}
+.item .sku{display:flex;justify-content:space-between;color:var(--muted)}
+.item h3{font-family:"Anton";text-transform:uppercase;font-size:2rem;line-height:.95}
+.item p{font-size:.8rem;line-height:1.5;color:#b5b2aa;flex:1}
+.item .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:14px}
+.price{font-family:"Anton";font-size:2.4rem;transition:color .15s}
+.price small{font-family:"Space Mono";font-size:.8rem;margin-right:4px}
+.add{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--paper);padding:8px 10px}
+.add:hover{background:var(--paper);color:var(--ink)}
+.badge{position:absolute;top:-1px;right:-1px;background:var(--hazard);color:var(--ink);font-family:"Archivo Black";
+  font-size:.65rem;padding:5px 8px;text-transform:uppercase}
+.item.hot{background:var(--acid);color:var(--ink)}
+.item.hot p,.item.hot .sku{color:#2b2b2b}
+.item.hot .foot{border-color:#0004}
+.item.hot .add{border-color:var(--ink)}
+.item.hot:hover .price{color:var(--ink)}
+
+/* LOOKBOOK */
+.look{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.ph{position:relative;background:#1c1c1c;overflow:hidden;aspect-ratio:4/5}
+.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);transition:filter .3s,transform .5s}
+.ph:hover img{filter:none;transform:scale(1.03)}
+.ph::before{content:attr(data-fallback);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+  font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:#555;
+  background:repeating-linear-gradient(45deg,#181818 0 14px,#1d1d1d 14px 28px)}
+.ph figcaption{position:absolute;left:10px;bottom:10px;background:var(--ink);padding:5px 8px;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;z-index:2}
+.l1{grid-column:span 5;aspect-ratio:4/5}
+.l2{grid-column:span 4;margin-top:80px}
+.l3{grid-column:span 3;aspect-ratio:3/4}
+.l4{grid-column:span 3;aspect-ratio:1}
+.l5{grid-column:span 5;aspect-ratio:16/11;margin-top:-60px}
+.l6{grid-column:span 4;aspect-ratio:4/5;margin-top:-120px}
+@media(max-width:820px){.look{grid-template-columns:1fr 1fr}.look .ph{grid-column:auto;margin:0;aspect-ratio:4/5}}
+
+/* MANIFESTO */
+.manifesto{background:var(--paper);color:var(--ink);position:relative;overflow:hidden}
+.manifesto .big{font-size:clamp(2.6rem,7.5vw,6.6rem);line-height:1.1;margin-top:24px}
+.manifesto .big em{font-style:normal;background:var(--ink);color:var(--acid);padding:.04em .12em 0;display:inline-block;line-height:.95}
+.mani-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-top:50px}
+.mani-grid p{font-size:.95rem;line-height:1.7}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--ink)}
+.stats div{padding:22px 0;border-bottom:1px solid #0003}
+.stats b{font-family:"Anton";font-size:3.6rem;display:block;line-height:1}
+.barber{aspect-ratio:3/4}
+@media(max-width:820px){.mani-grid{grid-template-columns:1fr}}
+
+/* REVIEWS */
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.rv{border:2px solid var(--paper);padding:24px;position:relative;background:var(--ink)}
+.rv:nth-child(2){transform:rotate(-1.2deg);border-color:var(--acid)}
+.rv:nth-child(3){transform:rotate(1deg)}
+.rv q{font-family:"Archivo Black";font-size:1.25rem;line-height:1.25;display:block;margin:14px 0 22px;quotes:"“" "”"}
+.stars{color:var(--acid);letter-spacing:3px}
+
+/* LOCAL */
+.loc{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line);border:2px solid var(--line)}
+.loc>div{background:var(--ink);padding:30px}
+.hours li{display:flex;justify-content:space-between;list-style:none;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+.hours li.off{color:var(--hazard)}
+.addr{font-family:"Anton";font-size:clamp(2rem,4.5vw,3.4rem);text-transform:uppercase;line-height:.95;margin:16px 0 22px}
+@media(max-width:820px){.loc{grid-template-columns:1fr}}
+
+/* CTA + FOOTER */
+.cta{background:var(--acid);color:var(--ink);text-align:center;padding:90px 0}
+.cta h2{font-size:clamp(3.6rem,13vw,12rem)}
+.cta .btn{background:var(--ink);color:var(--acid);border-color:var(--ink);margin-top:26px}
+.cta .btn:hover{background:transparent;color:var(--ink)}
+footer{padding:40px 0 100px;font-size:.72rem;color:var(--muted)}
+.foot-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.barcode{height:44px;width:180px;background:repeating-linear-gradient(90deg,var(--paper) 0 2px,transparent 2px 4px,var(--paper) 4px 5px,transparent 5px 9px,var(--paper) 9px 12px,transparent 12px 13px)}
+.fab{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--acid);color:var(--ink);font-family:"Archivo Black";
+  text-transform:uppercase;font-size:.8rem;padding:14px 16px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--hazard)}
+.reveal{opacity:0;transform:translateY(30px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#top" class="logo">THEUS<sup>®</sup></a>
+  <ul>
+    <li><a href="#drop">Serviços</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+    <li><a href="#crew">A Crew</a></li>
+    <li><a href="#local">Local</a></li>
+  </ul>
+  <a href="https://wa.me/5515997125871?text=Salve%20Theus!%20Quero%20agendar%20um%20hor%C3%A1rio" class="tag" target="_blank" rel="noopener">[ Agendar ]</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-img"><img src="img/hero.jpg" alt="Theus finalizando um fade na barbearia" onerror="this.remove()"></div>
+  <div class="spray">Buri city ✦</div>
+  <div class="sticker">5,0 ★ Google<small>+20K cortes</small></div>
+  <div class="wrap hero-in">
+    <span class="tag acid">// Barbearia — Buri SP — Est. 2020</span>
+    <h1 class="display">Theus<br><span class="out">Cuts</span></h1>
+    <div class="hero-row">
+      <p>Fade, navalhado, freestyle e barba. Corte de rua com acabamento de estúdio. Rua Bebe de Camargo, 491 — Centro.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="https://wa.me/5515997125871?text=Salve%20Theus!%20Quero%20agendar%20um%20hor%C3%A1rio" target="_blank" rel="noopener">Agendar no zap →</a>
+        <a class="btn ghost" href="#drop">Ver o drop</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="tape"><div class="track">
+  <span>FADE</span>✦<span>NAVALHADO</span>✦<span>FREESTYLE</span>✦<span>BARBA</span>✦<span>LUZES</span>✦<span>PIGMENTAÇÃO</span>✦<span>BURI — SP</span>✦
+  <span>FADE</span>✦<span>NAVALHADO</span>✦<span>FREESTYLE</span>✦<span>BARBA</span>✦<span>LUZES</span>✦<span>PIGMENTAÇÃO</span>✦<span>BURI — SP</span>✦
+</div></div>
+
+<section id="drop">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="display">Drop<span class="acid">/</span>01</h2>
+      <span class="tag">Serviços & preços — 9 itens — pague no Pix, cartão ou dinheiro</span>
+    </div>
+    <div class="drop" id="dropGrid"></div>
+  </div>
+</section>
+
+<div class="tape alt"><div class="track" style="animation-direction:reverse">
+  <span>AGENDE JÁ SUA TRANSFORMAÇÃO</span>✦<span>SEG–SÁB 9H–20H</span>✦<span>AGENDE JÁ SUA TRANSFORMAÇÃO</span>✦<span>SEG–SÁB 9H–20H</span>✦
+  <span>AGENDE JÁ SUA TRANSFORMAÇÃO</span>✦<span>SEG–SÁB 9H–20H</span>✦<span>AGENDE JÁ SUA TRANSFORMAÇÃO</span>✦<span>SEG–SÁB 9H–20H</span>✦
+</div></div>
+
+<section id="lookbook">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="display">Look<span class="acid">book</span></h2>
+      <a class="tag" href="https://www.instagram.com/theudoscortes/" target="_blank" rel="noopener">@theudoscortes ↗</a>
+    </div>
+    <div class="look">
+      <figure class="ph l1 reveal" data-fallback="img/look-1.jpg"><img src="img/look-1.jpg" alt="Mid fade com textura" onerror="this.remove()"><figcaption>01 — Mid fade</figcaption></figure>
+      <figure class="ph l2 reveal" data-fallback="img/look-2.jpg"><img src="img/look-2.jpg" alt="Freestyle com risco" onerror="this.remove()"><figcaption>02 — Freestyle</figcaption></figure>
+      <figure class="ph l3 reveal" data-fallback="img/look-3.jpg"><img src="img/look-3.jpg" alt="Barba desenhada" onerror="this.remove()"><figcaption>03 — Barba</figcaption></figure>
+      <figure class="ph l4 reveal" data-fallback="img/look-4.jpg"><img src="img/look-4.jpg" alt="Luzes platinadas" onerror="this.remove()"><figcaption>04 — Luzes</figcaption></figure>
+      <figure class="ph l5 reveal" data-fallback="img/look-5.jpg"><img src="img/look-5.jpg" alt="Interior da barbearia" onerror="this.remove()"><figcaption>05 — A loja</figcaption></figure>
+      <figure class="ph l6 reveal" data-fallback="img/look-6.jpg"><img src="img/look-6.jpg" alt="Navalhado" onerror="this.remove()"><figcaption>06 — Navalhado</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="manifesto" id="crew">
+  <div class="wrap">
+    <span class="tag">// Manifesto</span>
+    <h2 class="display big reveal">Não é só corte.<br>É <em>atitude</em> que<br>sai da cadeira.</h2>
+    <div class="mani-grid">
+      <div class="reveal">
+        <p>A Theus nasceu no centro de Buri em 2020 com uma ideia: trazer o corte da rua com o capricho de estúdio. Degradê limpo, risco no traço certo, barba alinhada. Você chega do jeito que tá e sai do jeito que quer ser visto.</p>
+        <div class="stats" style="margin-top:30px">
+          <div><b>20K+</b><span class="tag">Cortes</span></div>
+          <div><b>5,0★</b><span class="tag">Google</span></div>
+          <div><b>6</b><span class="tag">Dias / semana</span></div>
+          <div><b>2020</b><span class="tag">Desde</span></div>
+        </div>
+      </div>
+      <figure class="ph barber reveal" data-fallback="img/theus.jpg"><img src="img/theus.jpg" alt="Theus, barbeiro" onerror="this.remove()"><figcaption>Theus — Head barber</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="display">Quem <span class="acid">sentou</span></h2>
+      <span class="tag stars">★★★★★ 5,0 · Google</span>
+    </div>
+    <div class="reviews">
+      <div class="rv reveal"><span class="stars">★★★★★</span><q>Totalmente sem palavras.</q><span class="tag">João Gabriel</span></div>
+      <div class="rv reveal"><span class="stars">★★★★★</span><q>Barbearia excelente, os meninos são super educados.</q><span class="tag">Cliente Google</span></div>
+      <div class="rv reveal"><span class="stars">★★★★★</span><q>Ótima localização, ambiente agradável e acolhedor, excelentes profissionais.</q><span class="tag">Iago R. de Souza</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="local" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 class="display">Cola <span class="acid">aqui</span></h2><span class="tag">Centro — Buri SP — 18290-000</span></div>
+    <div class="loc reveal">
+      <div>
+        <span class="tag acid">Endereço</span>
+        <p class="addr">Rua Bebe de<br>Camargo, 491</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn" href="https://maps.app.goo.gl/dj6Q2Tti3fgYwDKT7" target="_blank" rel="noopener">Abrir no Maps</a>
+          <a class="btn ghost" href="tel:+5515997125871">15 99712-5871</a>
+        </div>
+      </div>
+      <div>
+        <span class="tag acid">Horários</span>
+        <ul class="hours" style="margin-top:12px">
+          <li><span>Segunda</span><span>09h — 20h</span></li>
+          <li><span>Terça</span><span>09h — 20h</span></li>
+          <li><span>Quarta</span><span>09h — 20h</span></li>
+          <li><span>Quinta</span><span>09h — 20h</span></li>
+          <li><span>Sexta</span><span>09h — 20h</span></li>
+          <li><span>Sábado</span><span>09h — 20h</span></li>
+          <li class="off"><span>Domingo</span><span>Fechado</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <span class="tag">// Agenda aberta</span>
+    <h2 class="display">Agende já</h2>
+    <a class="btn" href="https://wa.me/5515997125871?text=Salve%20Theus!%20Quero%20agendar%20um%20hor%C3%A1rio" target="_blank" rel="noopener">Chamar no WhatsApp →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="logo" style="color:var(--paper)">THEUS<sup>®</sup></div>
+      <p style="margin-top:8px">© 2026 Theus Barbearia — Buri SP<br>
+      <a href="https://www.instagram.com/theudoscortes/" target="_blank" rel="noopener">Instagram @theudoscortes</a></p>
+    </div>
+    <div class="barcode" aria-hidden="true"></div>
+  </div>
+</footer>
+
+<a class="fab" href="https://wa.me/5515997125871?text=Salve%20Theus!%20Quero%20agendar%20um%20hor%C3%A1rio" target="_blank" rel="noopener">✂ Agendar</a>
+
+<script>
+const ITEMS = [
+  {n:"Corte Degradê / Social", d:"Do skin fade ao social clássico. Degradê limpo, transição sem marca.", p:30, tag:"Mais pedido", hot:true},
+  {n:"Corte Navalhado / Shaver", d:"Acabamento na navalha ou shaver. Zero, liso, afiado.", p:35},
+  {n:"Risco / Freestyle", d:"Risco, desenho e freestyle no traço. Adicional ao corte.", p:5, tag:"Add-on"},
+  {n:"Barba Tradicional", d:"Toalha quente, navalha e alinhamento. Barba desenhada.", p:30},
+  {n:"Barboterapia", d:"Ritual completo: vapor, esfoliação, toalha quente e hidratação da barba.", p:35},
+  {n:"Sobrancelha", d:"Limpeza e alinhamento na navalha. Discreto ou com risco.", p:10},
+  {n:"Luzes / Corte Incluso", d:"Platinado, luzes ou nevou. Corte já incluso no pacote.", p:120, tag:"Premium"},
+  {n:"Hidratação", d:"Tratamento pro cabelo e couro cabeludo. Brilho e textura.", p:15},
+  {n:"Pigmentação", d:"Preenche falhas no corte e na barba. Contorno marcado.", p:25}
+];
+const wa = n => "https://wa.me/5515997125871?text=" + encodeURIComponent(`Salve Theus! Quero agendar: ${n}`);
+document.getElementById("dropGrid").innerHTML = ITEMS.map((it,i)=>`
+  <article class="item reveal${it.hot?" hot":""}">
+    ${it.tag?`<span class="badge">${it.tag}</span>`:""}
+    <div class="sku tag"><span>THS-${String(i+1).padStart(3,"0")}</span><span>${String(i+1).padStart(2,"0")}/${String(ITEMS.length).padStart(2,"0")}</span></div>
+    <h3>${it.n}</h3>
+    <p>${it.d}</p>
+    <div class="foot">
+      <span class="price"><small>R$</small>${it.p}</span>
+      <a class="add" href="${wa(it.n)}" target="_blank" rel="noopener">+ Agendar</a>
+    </div>
+  </article>`).join("") + `
+  <a class="item" href="${wa("Combo corte + barba")}" target="_blank" rel="noopener" style="justify-content:center;border:2px dashed var(--acid)">
+    <span class="tag acid">// Combo</span>
+    <h3>Corte + Barba<br>no mesmo dia</h3>
+    <p>Fala com o Theus no zap e monta o seu combo.</p>
+    <span class="add" style="align-self:flex-start;border-color:var(--acid);color:var(--acid)">Montar combo →</span>
+  </a>`;
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
