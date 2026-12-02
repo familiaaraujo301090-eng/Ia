@@ -1,0 +1,51 @@
+{
+ "titulo": "",
+ "gancho": "ELE ANDOU 3 ANOS COM JESUS|E VENDEU POR [30 MOEDAS]",
+ "fade_in": 0,
+ "barra": true,
+ "whoosh": true,
+ "narracao": "narracao.wav",
+ "tempos": "tempos.json",
+ "imagens": [
+  "1.jpg",
+  "2.jpg",
+  "3.jpg",
+  "4.jpg",
+  "5.jpg",
+  "6.jpg",
+  "7.jpg",
+  "8.jpg"
+ ],
+ "cenas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "focos": [
+  0.35,
+  0.35,
+  0.35,
+  0.35,
+  0.35,
+  0.35,
+  0.35,
+  0.35
+ ],
+ "musica": "musica.wav",
+ "volume_musica": 0.14,
+ "idades": {
+  "1": "3 ANOS",
+  "2": "A BOLSA",
+  "3": "30 MOEDAS",
+  "4": "A CEIA",
+  "5": "O BEIJO",
+  "6": "O REMORSO",
+  "7": "A DIFERENÇA",
+  "8": "VOCÊ"
+ }
+}

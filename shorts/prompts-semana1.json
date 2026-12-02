@@ -1,0 +1,107 @@
+{
+ "naruto": {
+  "num": 146,
+  "nome": "e-se-o-naruto-te-criasse",
+  "clima": "epica",
+  "prompts": [
+   "3D animated film still, adult Pixar style, a lonely little boy sitting alone on a school swing, a cheerful young man with spiky blond hair and an orange jacket sitting beside him smiling. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the young man with spiky blond hair and orange jacket training a ten-year-old boy in a forest at sunset, both exhausted and laughing. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a teenage boy being mocked by classmates, the man with spiky blond hair and orange jacket standing behind him with a confident grin. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a young adult arguing with a friend in the rain, the man with spiky blond hair and orange jacket holding his shoulder firmly. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a thirty year old man fallen on the ground in an empty street, the man with spiky blond hair and orange jacket reaching his hand down to lift him. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a forty year old man looking at an old photo of the man with spiky blond hair as a lonely orphan child, emotional. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a fifty year old man sitting next to a lonely little boy on a school swing, warm sunset. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the man with spiky blond hair and orange jacket and the grown man standing side by side on a hill looking at a village at sunrise. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "tanjiro": {
+  "num": 147,
+  "nome": "e-se-o-tanjiro-te-criasse",
+  "clima": "piano",
+  "prompts": [
+   "3D animated film still, adult Pixar style, a kind young man with dark red hair and a checkered green and black haori kneeling with a small child fixing a broken wooden toy together. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the kind young man with dark red hair and checkered green and black haori talking calmly with a ten-year-old boy with a scratched face. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, an angry teenage boy punching a wall, the young man with dark red hair and checkered haori placing his hand gently on his shoulder. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the young man with dark red hair and checkered haori sitting beside a grieving young adult at a grave, both crying, snow falling. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a man standing over a defeated rival offering him his hand, the young man with dark red hair and checkered haori watching proudly. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a forty year old man helping an elderly stranger carry wood in a snowy mountain village, gentle smile. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a fifty year old man working hard chopping wood at dawn in the mountains, calm and strong. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the young man with dark red hair and checkered haori and the grown man walking together on a snowy mountain path at sunrise. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "kakashi": {
+  "num": 148,
+  "nome": "e-se-o-kakashi-te-criasse",
+  "clima": "sombria",
+  "prompts": [
+   "3D animated film still, adult Pixar style, a tall calm man with spiky silver hair and a dark face mask reading a small book, a five-year-old boy arriving late running toward him. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the man with spiky silver hair and dark face mask talking seriously to three ten-year-old kids in a training field. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, an angry teenage boy clenching his fists, the man with spiky silver hair and dark face mask telling a sad story by a memorial stone at dusk. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the man with spiky silver hair and dark face mask watching a young adult practicing alone, giving a thumbs up. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the man with spiky silver hair and dark face mask standing at a memorial stone in the rain, a thirty year old man beside him. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, close-up of the man with spiky silver hair and dark face mask smiling with his eyes, soft sunset light. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a fifty year old teacher with three young students in a training field at sunset, protective posture. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the man with spiky silver hair and dark face mask and the grown man sitting on a rooftop at sunset reading together. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "neymar": {
+  "num": 149,
+  "nome": "e-se-o-neymar-te-criasse",
+  "clima": "pulso",
+  "prompts": [
+   "3D animated film still, adult Pixar style, a five-year-old Brazilian boy sleeping hugging a new soccer ball in a simple bedroom, a young dad with a stylish haircut smiling at the door. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a ten-year-old boy playing soccer barefoot on a dirt street in a Brazilian neighborhood, mother calling from a window, sunset. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a confident sixteen year old soccer player showing off tricks, a stylish Brazilian man with a modern haircut talking seriously to him. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a young soccer player celebrating in a huge stadium, then the same player booed, split mood. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, an injured soccer player crying alone in a locker room, ice on his ankle. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a stylish Brazilian man with a modern haircut sitting next to the injured player in the locker room, hand on his shoulder. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a forty year old man teaching a barefoot boy to dribble on a dirt street at sunset. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a stylish Brazilian man and a grown man walking off a soccer field together at golden hour, laughing. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "silvio": {
+  "num": 150,
+  "nome": "e-se-o-silvio-santos-te-criasse",
+  "clima": "piano",
+  "prompts": [
+   "3D animated film still, adult Pixar style, an elderly cheerful Brazilian TV host with slicked white hair and a suit telling stories to a five-year-old boy on a sofa, warm lamp. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the cheerful elderly man with slicked white hair helping a ten-year-old boy sell candy at a busy Brazilian town square. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a shy sixteen year old boy holding a microphone on a small stage, the cheerful elderly man with slicked white hair laughing and encouraging. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a young adult standing in front of his small closed shop with a 'fechado' sign, sad. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the cheerful elderly man with slicked white hair smiling and hugging the young adult in front of the closed shop. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a thirty year old man greeting customers warmly in a busy successful shop. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a forty year old man opening his shop at sunrise, smiling, coffee in hand. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the cheerful elderly man with slicked white hair and the grown man on a TV stage under bright lights, applause. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "moises": {
+  "num": 151,
+  "nome": "e-se-moises-te-criasse",
+  "clima": "epica",
+  "prompts": [
+   "3D animated film still, adult Pixar style, an old wise man with a long white beard and a wooden staff telling a story to a five-year-old boy by a river, a small basket floating in the reeds. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the old man with long white beard and staff kneeling to comfort a ten-year-old boy who is embarrassed in an ancient village. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the old man with long white beard and staff sitting with a teenage boy in a desert at night under stars, telling a story. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a young man standing in front of a huge stormy sea with no way out, an army dust cloud behind him. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the old man with long white beard raising his wooden staff as the sea begins to part, the young man taking the first step, epic. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, people gathering bread-like manna from the desert ground at sunrise, the old man with long white beard smiling. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a fifty year old man planting a small tree in the desert, the old man with long white beard watching from a hill. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the old man with long white beard and the grown man on a mountain top looking at a promised green land at sunrise. Cinematic lighting, vertical composition, no text."
+  ]
+ },
+ "judas": {
+  "num": 152,
+  "nome": "o-beijo-de-judas",
+  "clima": "sombria",
+  "prompts": [
+   "3D animated film still, adult Pixar style, Jesus walking with his twelve disciples on a dusty road in ancient Galilee, one disciple with a money bag looking away, golden light. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a disciple secretly taking coins from a money bag at night by candlelight, guilty face. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the disciple standing before priests in a dark temple room receiving thirty silver coins, ominous light. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, Jesus kneeling and washing the feet of the disciple at the last supper table, candlelight, the disciple avoiding his eyes. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a dark olive garden at night with torches and soldiers, the disciple leaning to kiss Jesus on the cheek, dramatic. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, the disciple throwing silver coins on a temple floor, desperate, coins scattering. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a crying fisherman disciple being embraced by Jesus on a beach at sunrise, forgiveness. Cinematic lighting, vertical composition, no text.",
+   "3D animated film still, adult Pixar style, a modern young man kneeling in an empty church at sunrise, light from a window, hope. Cinematic lighting, vertical composition, no text."
+  ]
+ }
+}
