@@ -1,93 +1,98 @@
-# Prompts de imagem e vídeo — Theus Barbearia (estilo preto e prata cromado)
+# Prompts de imagem e vídeo — Theus Barbearia (sem pessoas)
 
-Estilo de referência: a arte do preçário da Theus. Tudo em **preto e branco**, com **prata cromado e metálico**,
-fumaça no rodapé, LED branco em grade quadrada no teto, reflexos brilhantes e clima premium.
-O único toque de cor permitido é o **dourado da máquina**.
+**Regra:** nenhuma pessoa aparece. Sem rosto, sem corpo e sem mãos.
+Só a barbearia, as cadeiras, as ferramentas, a luz e a fumaça.
 
-Salve cada arquivo com o **nome exato** indicado e coloque na pasta `img/` (imagens) ou `video/` (vídeos).
+**Estilo:** o da arte do preçário e da foto da loja. Tudo em **preto e branco**, com **prata cromado**,
+LED branco em grade quadrada no teto, spots de trilho e fumaça no chão.
+A única cor é o **dourado da máquina**.
 
-**Ferramentas de imagem:** Midjourney, ChatGPT (imagem), Gemini, Leonardo, Ideogram ou Flux.
-**Ferramentas de vídeo:** Kling, Runway, Google Veo, Sora, Hailuo ou Luma.
-Os prompts estão em inglês porque esses geradores respondem melhor nessa língua.
+**Dica importante:** anexe a foto real da loja como referência de imagem ("image prompt" ou "style reference"
+no Midjourney, ou anexe no ChatGPT ou no Gemini). Assim as imagens geradas ficam parecidas com a barbearia de verdade.
 
-**Para manter o rosto do Theus:** anexe uma foto real dele como referência de personagem
-(`--cref` no Midjourney, "Character reference" no Leonardo, ou anexe a foto no ChatGPT ou no Gemini).
+Salve cada arquivo com o **nome exato** e coloque em `img/` (imagens) ou `video/` (vídeos).
 
 **Estilo base**, para colar no final de qualquer prompt de imagem:
 
 ```
-black and white luxury barbershop photography, high contrast monochrome, polished chrome and brushed silver accents, white LED square grid ceiling lights, soft smoke haze near the floor, glossy reflections, deep blacks, cinematic rim light, ultra sharp, premium masculine aesthetic, only color allowed is the gold of the hair clipper, no text, no watermark
+no people, no person, no hands, empty scene, black and white luxury barbershop photography, high contrast monochrome, the only color is the gold of the hair clipper, polished chrome and silver reflections, white LED square grid ceiling light, black track spotlights, soft smoke haze near the floor, deep blacks, glossy surfaces, cinematic, ultra sharp, no text, no watermark
 ```
 
 ---
 
 ## Imagens
 
-### 1. `hero.jpg` — capa do site (horizontal 16:9, mínimo 2400px)
+### 1. `hero.jpg` — capa no computador (horizontal 16:9, mínimo 2400px)
 
 ```
-Wide cinematic shot of a young Brazilian barber with short curly black hair and a sharp fade, wearing a fitted black polo shirt with a small silver monogram on the chest, carefully trimming a client's beard with a gold clipper, client reclined in a black leather barber chair, dark luxury barbershop with white LED square grid lights on the ceiling, blurred shelves with white product bottles, soft smoke near the floor, black and white photography, high contrast, chrome reflections, empty dark space on the left side for text --ar 16:9
+Wide cinematic shot of an empty dark luxury barbershop at night, a black leather reclining barber chair with a polished chrome base in the center, a gold hair clipper resting on the armrest catching the light, white LED square grid light glowing on the ceiling, black track spotlights, glossy floor reflecting the lights, soft smoke drifting on the floor, empty dark space on the left for text, no people, black and white photography with only the gold clipper in color --ar 16:9
 ```
 
-### 2. `look-1.jpg` — Degradê / social (vertical 4:5)
+### 2. `hero-mobile.jpg` — capa no celular (vertical 9:16)
+
+Pode ser a sua foto real da loja, com as paredes e o piso escurecidos. Se quiser gerar:
 
 ```
-Side profile portrait of a young Brazilian man with a fresh mid skin fade and curly textured top, razor-sharp line-up, black background, dramatic silver rim light outlining the hair, black and white luxury photography, ultra sharp hair detail, soft smoke at the bottom --ar 4:5
+Vertical shot of an empty dark barbershop, black leather barber chair with a chrome base in the foreground, a black leather sofa on the right with a gold hair clipper lying on the seat, white LED square grid light on the ceiling, black track spotlights, a dark glass door in the back, glossy floor, soft smoke, no people, black and white photography with only the gold clipper in color --ar 9:16
 ```
 
-### 3. `look-2.jpg` — Navalhado / shaver (vertical 4:5)
+### 3. `maquina.jpg` — a máquina dourada (vertical 4:5)
 
 ```
-Close-up of a barber's hand holding a polished chrome straight razor finishing a clean shave on the side of a client's head, white foam, glossy skin highlights, black background, black and white high contrast photography, metallic reflections, premium barbershop --ar 4:5
+Product shot of a gold hair clipper standing upright on glossy black marble, sharp reflections, white LED square light reflected on the metal, soft smoke around it, black background, luxury product photography, no people --ar 4:5
 ```
 
-### 4. `look-3.jpg` — Risco / freestyle (vertical 4:5)
+### 4. `navalha.jpg` — a navalha (vertical 4:5)
 
 ```
-Extreme close-up of a low fade haircut with a sharp geometric freestyle line design carved on the side of the head, silver rim light, black background, black and white luxury photography, crisp detail on each hair --ar 4:5
+Close-up of an open polished chrome straight razor lying on a folded black towel, a sharp light streak along the blade, small sparkles on the metal, black background, black and white luxury product photography, no people --ar 4:5
 ```
 
-### 5. `look-4.jpg` — Barba tradicional e barboterapia (vertical 3:4)
+### 5. `ferramentas.jpg` — kit de ferramentas (horizontal 16:9)
 
 ```
-Portrait of a Brazilian man with a perfectly sculpted full beard and sharp cheek line, a hot white towel resting on his shoulder, steam rising softly, dark luxury barbershop, black and white photography, chrome reflections, cinematic side light --ar 3:4
+Top-down flat lay on black marble: gold hair clipper, silver trimmer, chrome straight razor, black comb, round brush and a small bottle of beard oil arranged in a clean line, white LED square light reflection, soft smoke at the edges, luxury product photography, black and silver with only the gold clipper in color, no people --ar 16:9
 ```
 
-### 6. `look-5.jpg` — Luzes / platinado (quadrado 1:1)
+### 6. `cadeira.jpg` — a cadeira (vertical 3:4)
 
 ```
-Young Brazilian man with platinum bleached curly hair and a skin fade, black polo shirt, silver chain, looking at the camera with confidence, dark studio with white LED square grid light reflections, black and white photography with bright silver highlights on the platinum hair --ar 1:1
+Dramatic low angle of an empty black leather reclining barber chair with a polished chrome round base, a single white spotlight from above, smoke around the base, black background, glossy leather highlights, black and white luxury photography, no people --ar 3:4
 ```
 
-### 7. `loja.jpg` — interior da barbearia (horizontal 16:9)
+### 7. `barboterapia.jpg` — toalha quente (vertical 4:5)
 
 ```
-Interior of a modern luxury barbershop at night, black leather barber chairs with chrome details, large mirrors with backlight, white LED square grid lights on the black ceiling, glossy black floor reflecting the lights, shelves with white product bottles, a backlit silver sign with a mustache logo on the wall, soft smoke on the floor, empty, black and white photography, wide angle, cinematic --ar 16:9
+A rolled hot white towel resting on a black tray with steam rising, next to a chrome straight razor and a glass bottle of beard oil, dark background, soft side light, black and white luxury photography, no people --ar 4:5
 ```
 
-### 8. `theus.jpg` — retrato do Theus (vertical 3:4)
-
-**Use a foto real dele como referência.**
+### 8. `produtos.jpg` — prateleira de produtos (vertical 4:5)
 
 ```
-Editorial portrait of a young Brazilian barber with short curly black hair and a sharp fade, black polo shirt with a small silver monogram, arms crossed holding a gold hair clipper, standing in a dark luxury barbershop with white LED square grid lights behind him, confident serious look, black and white photography, silver rim light, soft smoke near the floor, premium brand campaign --ar 3:4
+Close-up of a black shelf with pomade jars, beard oil bottles and hair spray cans neatly arranged, labels blurred, backlit with white LED light, chrome reflections, dark luxury barbershop, black and white photography, no people --ar 4:5
 ```
 
-### 9. `fundo-servicos.jpg` — fundo da tabela de preços (vertical 9:16)
+### 9. `loja.jpg` — interior completo (horizontal 16:9)
 
 ```
-Abstract dark background of brushed black metal with diagonal polished chrome bars and silver light streaks in the corners, sparkling light glints, soft white smoke at the bottom, lots of empty dark space in the center, luxury premium style, black and silver only --ar 9:16
+Interior of an empty modern barbershop at night, black leather barber chairs with chrome bases, a black leather sofa, a black metal clothes rack with black t-shirts, white LED square grid light on the ceiling, black track spotlights, glossy tiled floor reflecting the lights, soft smoke on the floor, no people, black and white photography, wide angle, cinematic --ar 16:9
 ```
 
-### 10. `og.jpg` — prévia do link no WhatsApp (1200x630)
+### 10. `fundo-servicos.jpg` — fundo da tabela de preços (vertical 9:16)
 
 ```
-Gold hair clipper and polished chrome straight razor lying on glossy black marble, white LED square light reflections on the surface, soft smoke, black and silver luxury product photography, lots of empty dark space on the right --ar 1200:630
+Abstract dark background of brushed black metal with diagonal polished chrome bars and silver light streaks in the corners, sparkling glints, soft white smoke at the bottom, lots of empty dark space in the center, luxury style, black and silver only, no people --ar 9:16
 ```
 
-### 11. `logo-3d.png` — logo cromada (quadrado 1:1)
+### 11. `og.jpg` — prévia do link no WhatsApp (1200x630)
 
-Gere a logo no Ideogram ou no ChatGPT, que são as ferramentas que escrevem texto melhor:
+```
+Gold hair clipper and chrome straight razor lying on glossy black marble, white LED square light reflection on the surface, soft smoke, black and silver luxury product photography, empty dark space on the right, no people --ar 1200:630
+```
+
+### 12. `logo-3d.png` — logo cromada (quadrado 1:1)
+
+Gere no Ideogram ou no ChatGPT, que escrevem texto melhor:
 
 ```
 Luxury 3D chrome logo on a pure black background: a polished silver mustache icon on top, below it the word "THÊUS" in a bold classic serif font with mirror-chrome metallic texture and sharp light glints, under it the word "BARBEARIA" in thin spaced silver letters between two small stars, premium barbershop emblem
@@ -97,56 +102,71 @@ Luxury 3D chrome logo on a pure black background: a polished silver mustache ico
 
 ## Vídeos
 
-Gere primeiro a imagem e depois anime com **"image to video"**. Faça clipes de 5 a 8 segundos, **sem áudio**,
-porque no site eles tocam no mudo e em loop.
+Gere primeiro a imagem e depois anime com **"image to video"**. Faça clipes de 5 a 8 segundos, **sem áudio**.
+Coloque no prompt do vídeo também: `no people appear`.
 
 ### V1. `hero.mp4` — fundo da capa (16:9, em loop)
 
-```
-Slow cinematic dolly-in on a young Brazilian barber in a black polo trimming a client's beard with a gold clipper, tiny hair particles floating in the light, white LED square grid lights glowing on the ceiling, soft smoke drifting near the floor, black and white luxury barbershop, chrome reflections, subtle camera motion, seamless loop
-```
-
-### V2. `fade.mp4` — degradê em câmera lenta (9:16)
+Anime o `hero.jpg`:
 
 ```
-Macro slow motion of clipper blades gliding up the side of a man's head creating a smooth skin fade, hair falling slowly, silver rim light on a black background, black and white, ultra sharp, premium commercial style
+Slow cinematic dolly-in toward an empty black leather barber chair in a dark barbershop, the gold clipper on the armrest glinting, smoke drifting slowly across the floor, the LED ceiling light softly glowing, subtle reflections moving on the floor, no people appear, seamless loop
 ```
 
-### V3. `navalha.mp4` — acabamento na navalha (9:16)
+### V2. `maquina.mp4` — máquina girando (9:16)
+
+Anime o `maquina.jpg`:
 
 ```
-Close-up slow motion of a polished chrome straight razor sliding along a clean hairline, light glinting on the blade, black background, black and white luxury commercial, metallic shine
+A gold hair clipper slowly rotating on a black marble surface, a bright light sweep passing along the metal, smoke swirling around, luxury product commercial, no people appear
 ```
 
-### V4. `barboterapia.mp4` — toalha quente (4:5)
+### V3. `navalha.mp4` — brilho na navalha (9:16)
+
+Anime o `navalha.jpg`:
 
 ```
-Slow motion of steam rising from a hot white towel being wrapped around a bearded man's face, dark luxury barbershop, black and white, soft side light, smoke and steam glowing
+A sharp white light sweep glides along a chrome straight razor blade, small sparkles flash on the edge, smoke drifting in the background, slow and elegant, no people appear
 ```
 
-### V5. `loja.mp4` — tour pela barbearia (16:9)
+### V4. `barboterapia.mp4` — vapor da toalha (4:5)
+
+Anime o `barboterapia.jpg`:
 
 ```
-Smooth gimbal walk-through of a luxury barbershop at night, passing black leather chairs with chrome details, backlit mirrors, white LED square grid ceiling lights reflecting on the glossy black floor, soft smoke, black and white cinematic
+Steam rising slowly from a hot white towel on a black tray, soft light flickering, calm premium mood, no people appear
 ```
 
-### V6. `transformacao.mp4` — antes e depois (9:16, para Reels e Stories)
+### V5. `loja.mp4` — tour pela loja vazia (16:9)
+
+Anime o `loja.jpg` ou grave com o celular na loja vazia:
 
 ```
-A young Brazilian man sits in a black leather barber chair with messy overgrown curly hair, quick flash transition with a silver light sweep, now with a crisp mid fade and sharp beard, he stands up and looks at the camera with confidence, black and white luxury barbershop, smoke, chrome light flares
+Smooth gimbal walk-through of an empty barbershop at night, passing black leather chairs and the sofa, LED ceiling lights reflecting on the floor, smoke on the ground, black and white cinematic, no people appear
+```
+
+### V6. `cadeira.mp4` — cadeira girando (3:4)
+
+Anime o `cadeira.jpg`:
+
+```
+An empty black leather barber chair slowly spinning on its chrome base under a single spotlight, smoke rolling around the base, dramatic and cinematic, no people appear
 ```
 
 ### V7. `logo.mp4` — vinheta da logo (1:1)
 
-Anime a imagem `logo-3d.png`:
+Anime o `logo-3d.png`:
 
 ```
-A bright light sweep glides across a polished chrome logo on a black background, sparkling glints appear on the metal edges, soft smoke rises from the bottom, slow and elegant, luxury brand intro
+A bright light sweep glides across a polished chrome logo on a black background, sparkling glints on the metal edges, soft smoke rising from the bottom, slow and elegant luxury brand intro
 ```
 
 **Antes de colocar no site:** exporte em MP4 (H.264), deixe cada vídeo com menos de 6 MB
 (dá para comprimir no HandBrake ou no CapCut) e guarde um frame de cada vídeo em `.jpg`,
 que vira a imagem mostrada enquanto o vídeo carrega.
+
+**Se a IA colocar uma pessoa mesmo assim:** no Midjourney, adicione `--no people, person, man, hands, face`.
+Nas outras ferramentas, coloque no campo "negative prompt": `people, person, man, woman, hands, face, body`.
 
 ---
 
