@@ -15,7 +15,6 @@ export function Cta() {
           <a href={wa()} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen text-base">
             <WhatsIcon size={20} /> Chamar no WhatsApp
           </a>
-          <span aria-hidden className="text-3xl chrome mt-2">♛</span>
         </div>
         <div className="relative aspect-[9/14] max-h-[640px] w-full max-w-[420px] mx-auto overflow-hidden border border-line">
           <LoopVideo src="/video/cadeira.mp4" poster="/video/cadeira-poster.jpg" className="absolute inset-0 w-full h-full object-cover" />

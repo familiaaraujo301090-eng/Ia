@@ -6,10 +6,6 @@ import { Reveal, SectionTitle } from "./ui";
 export function Services() {
   return (
     <section id="servicos" className="relative py-24 sm:py-32 overflow-hidden">
-      {/* barras cromadas diagonais nos cantos, como na arte */}
-      <div aria-hidden className="pointer-events-none absolute -top-10 -left-24 w-[420px] h-3 rotate-[-35deg] bg-gradient-to-r from-transparent via-white/70 to-transparent blur-[1px]" />
-      <div aria-hidden className="pointer-events-none absolute top-6 -left-20 w-[380px] h-px rotate-[-35deg] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute bottom-10 -right-24 w-[420px] h-3 rotate-[-35deg] bg-gradient-to-r from-transparent via-white/60 to-transparent blur-[1px]" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle eyebrow="Tabela de preços" title="Nossos Serviços" />

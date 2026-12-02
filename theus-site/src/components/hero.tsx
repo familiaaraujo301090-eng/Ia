@@ -55,6 +55,7 @@ export function Hero() {
 
       {/* Escurece para o texto ficar legível */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10 md:bg-gradient-to-r md:from-ink/95 md:via-ink/55 md:to-transparent" />
+      <div className="absolute inset-0 bg-ink/45 md:hidden" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
 
       <div className="relative z-10 w-full mx-auto max-w-7xl px-4 sm:px-6 pb-24 md:pb-0 pt-28">

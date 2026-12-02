@@ -89,7 +89,7 @@ export function Gallery() {
             </button>
           ))}
 
-          {shown && (
+          {shown && shown.length > 0 && (
             <a
               href={INSTAGRAM_URL}
               target="_blank"

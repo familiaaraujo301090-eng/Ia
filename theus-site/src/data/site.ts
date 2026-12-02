@@ -37,7 +37,7 @@ export const SERVICOS: Servico[] = [
 
 export const AVALIACOES = [
   { nome: "João Gabriel",            texto: "Totalmente sem palavras." },
-  { nome: "Gamers Trolls",           texto: "Barbearia excelente, os meninos são super educados." },
+  { nome: "Cliente no Google",           texto: "Barbearia excelente, os meninos são super educados." },
   { nome: "Iago Rodrigues de Souza", texto: "Ótima localização, ambiente agradável e acolhedor, excelentes profissionais." },
 ];
 

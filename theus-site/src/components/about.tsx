@@ -24,7 +24,7 @@ export function About() {
           <div className="silver-rule w-40" />
           <Reveal delay={160}>
             <p className="text-silver leading-relaxed text-lg">
-              A Theus nasceu em 2020 no centro de Buri com uma ideia simples: tratar cada corte como uma assinatura.
+              A Theus Barbearia nasceu em 2020 no centro de Buri com uma ideia simples: tratar cada corte como uma assinatura.
               Degradê limpo, risco no traço certo e barba alinhada na navalha.
             </p>
           </Reveal>
