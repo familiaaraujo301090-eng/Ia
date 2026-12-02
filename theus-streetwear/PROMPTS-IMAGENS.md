@@ -1,128 +1,66 @@
-# Prompts de imagem e vídeo — Theus Barbearia (sem pessoas)
+# Theus Barbearia — imagens e vídeos
 
-**Regra:** nenhuma pessoa aparece. Sem rosto, sem corpo e sem mãos.
-
-**Fotos de categoria ficam de fora.** As fotos de cada serviço (degradê, navalhado, freestyle, barba,
-barboterapia, luzes, hidratação, pigmentação etc.) **o próprio Theus vai subir pelo painel de admin** do site.
-Aqui só entram as imagens fixas da marca.
-
-**Estilo:** tudo em **preto e branco**, com **prata cromado**, LED branco em grade quadrada,
-spots de trilho e fumaça no chão. A única cor é o **dourado da máquina**.
+**Regras:** nenhuma pessoa aparece, e fotos de categoria ficam de fora, porque o Theus sobe essas pelo painel de admin.
+**Estilo:** preto e branco, prata cromado, LED em grade e fumaça. A única cor é o dourado da máquina.
 
 ---
 
-## ✅ Já prontas (salvas em `img/`)
+## ✅ Imagens prontas (salvas em `img/`)
 
-| Arquivo | O que é | Onde vai no site |
+| Arquivo | Onde vai no site |
+|---|---|
+| `hero.webp` | Capa no computador |
+| `hero-mobile.webp` | Capa no celular |
+| `maquina.webp` | Seção sobre a barbearia |
+| `navalha.webp` | Seção sobre a barbearia |
+| `ferramentas.webp` | Faixa de destaque |
+| `cadeira.webp` | Fundo do bloco "Agende já" |
+| `toalha.webp` | Destaque de cuidado e barboterapia |
+| `loja-real.webp` | Seção "Onde estamos" |
+| `og.webp` | Prévia do link no WhatsApp e no Google |
+| `precario.webp` | Só para Instagram e Stories (no site, os preços serão texto editável pelo admin) |
+| `logo-fundo-branco.webp` | Precisa de uma versão em fundo preto ou transparente (veja abaixo) |
+
+**Falta só:**
+1. **Logo em fundo preto ou transparente.** A atual tem fundo branco e não encaixa no site escuro. Peça de novo na mesma ferramenta:
+   ```
+   Same logo, same design, on a pure black background
+   ```
+   Se der, exporte em PNG transparente.
+2. **Arquivos originais** de todas as imagens. As que chegaram pelo chat vieram comprimidas para 2000px.
+
+---
+
+## 🎬 Vídeos — prompts curtos
+
+**Pode, sim, usar prompt curto, sem contexto e sem os estilos.** No "image to video" a imagem já define o estilo,
+as cores e o cenário. O prompt só precisa dizer **o que se mexe e como a câmera anda**. Prompt longo de estilo
+até atrapalha: a IA tenta "redesenhar" a cena e muda a imagem.
+
+**Como fazer:**
+- Duração de 5 segundos, **sem áudio**.
+- No campo "negative prompt" (se houver), escreva: `people, hands, text, distortion, morphing`.
+- Movimento **lento e pequeno** sempre fica mais bonito e mais realista.
+
+| Vídeo | Imagem de base | Prompt |
 |---|---|---|
-| `hero.webp` | Cadeira com a máquina dourada (16:9) | Capa no computador |
-| `hero-mobile.webp` | Loja com sofá e máquina (9:16) | Capa no celular |
-| `maquina.webp` | Máquina dourada no mármore (4:5) | Seção sobre a barbearia |
-| `navalha.webp` | Navalha na toalha preta (4:5) | Seção sobre a barbearia |
-| `ferramentas.webp` | Kit de ferramentas no mármore (16:9) | Faixa entre seções ou fundo do agendamento |
-| `loja-real.webp` | Foto real da loja (9:16) | Seção "Onde estamos" |
+| `hero.mp4` | `hero.webp` | `Slow camera push-in, smoke drifting on the floor, lights softly glowing. Seamless loop.` |
+| `hero-mobile.mp4` | `hero-mobile.webp` | `Slow forward camera movement, smoke drifting on the floor. Seamless loop.` |
+| `maquina.mp4` | `maquina.webp` | `Slow orbit around the clipper, light sweep across the gold, smoke swirling.` |
+| `navalha.mp4` | `navalha.webp` | `Light glint slides along the razor blade, camera still.` |
+| `ferramentas.mp4` | `ferramentas.webp` | `Slow camera slide left to right, smoke drifting over the marble.` |
+| `cadeira.mp4` | `cadeira.webp` | `Chair slowly rotates, smoke rolling around the base, spotlight flickers softly.` |
+| `toalha.mp4` | `toalha.webp` | `Steam rising slowly from the towel, camera still.` |
+| `logo.mp4` | logo em fundo preto | `Light sweep across the chrome letters, sparkles on the edges. Letters stay still.` |
 
-As cópias recebidas pelo chat foram comprimidas para 2000px. Antes de publicar, mande os **arquivos originais**
-em resolução máxima para o site ficar nítido em telas grandes.
+**Não anime estas:**
+- `precario.webp`: a IA de vídeo deforma letras e números.
+- `og.webp`: é só a prévia do link, não precisa de movimento.
 
----
+**No logo**, use só o brilho passando. Se a câmera ou as letras se mexerem, o texto costuma derreter.
 
-## ⏳ Faltam (só 4 imagens)
-
-**Estilo base**, para colar no final de cada prompt:
-
-```
-no people, no person, no hands, empty scene, black and white luxury barbershop photography, high contrast monochrome, the only color is the gold of the hair clipper, polished chrome and silver reflections, white LED square grid light, soft smoke haze near the floor, deep blacks, glossy surfaces, cinematic, ultra sharp, no text, no watermark
-```
-
-### 1. `fundo-servicos.jpg` — fundo da tabela de preços (vertical 9:16)
-
-```
-Abstract dark background of brushed black metal with diagonal polished chrome bars and silver light streaks in the corners, sparkling glints, soft white smoke at the bottom, lots of empty dark space in the center, luxury style, black and silver only, no people --ar 9:16
-```
-
-Gere também uma versão horizontal (`fundo-servicos-wide.jpg`, `--ar 16:9`) para o computador.
-
-### 2. `og.jpg` — prévia do link no WhatsApp e no Google (1200x630)
-
-```
-Gold hair clipper and chrome straight razor lying side by side on glossy black marble, white LED square grid light reflection on the surface, soft smoke, black and silver luxury product photography, empty dark space on the right for a logo, no people --ar 1200:630
-```
-
-### 3. `logo-3d.png` — logo cromada (quadrado 1:1)
-
-Gere no Ideogram ou no ChatGPT, que escrevem texto melhor:
-
-```
-Luxury 3D chrome logo on a pure black background: a polished silver mustache icon on top, below it the word "THÊUS" in a bold classic serif font with mirror-chrome metallic texture and sharp light glints, under it the word "BARBEARIA" in thin spaced silver letters between two small stars, premium barbershop emblem
-```
-
-### 4. `cadeira.jpg` — cadeira em destaque (vertical 3:4) — opcional
-
-```
-Dramatic low angle of an empty black leather reclining barber chair with a polished chrome round base, a single white spotlight from above, smoke around the base, black background, glossy leather highlights, black and white luxury photography, no people --ar 3:4
-```
-
----
-
-## 🎬 Vídeos (sem categoria)
-
-Anime as imagens prontas com **"image to video"** (Kling, Runway, Veo, Sora, Hailuo ou Luma).
-Clipes de 5 a 8 segundos, **sem áudio**. Coloque no prompt também: `no people appear`.
-
-### V1. `hero.mp4` — fundo da capa no computador (16:9, em loop)
-
-Anime o `hero.webp`:
-
-```
-Slow cinematic dolly-in toward an empty black leather barber chair in a dark barbershop, the gold clipper on the armrest glinting, smoke drifting slowly across the floor, the LED ceiling grid softly glowing, subtle reflections moving on the wet floor, no people appear, seamless loop
-```
-
-### V2. `hero-mobile.mp4` — fundo da capa no celular (9:16, em loop)
-
-Anime o `hero-mobile.webp`:
-
-```
-Slow forward push through an empty dark barbershop toward the glass door, smoke rolling softly on the floor, the gold clipper on the sofa catching a light glint, LED ceiling grid glowing, reflections moving on the glossy floor, no people appear, seamless loop
-```
-
-### V3. `maquina.mp4` — máquina dourada (4:5)
-
-Anime o `maquina.webp`:
-
-```
-Slow orbit around a gold hair clipper standing on black marble, a bright light sweep passing along the gold metal, smoke swirling around the base, LED grid reflection shimmering on the marble, luxury product commercial, no people appear
-```
-
-### V4. `navalha.mp4` — brilho na navalha (4:5)
-
-Anime o `navalha.webp`:
-
-```
-A sharp white light sweep glides along a chrome straight razor blade resting on a black towel, small sparkles flash on the edge, slow and elegant, no people appear
-```
-
-### V5. `ferramentas.mp4` — kit de ferramentas (16:9)
-
-Anime o `ferramentas.webp`:
-
-```
-Slow top-down camera slide across barber tools on black marble, smoke drifting over the surface, a light glint travelling from the razor to the gold clipper, LED grid lights gently pulsing, no people appear
-```
-
-### V6. `logo.mp4` — vinheta da logo (1:1)
-
-Anime o `logo-3d.png` quando ele estiver pronto:
-
-```
-A bright light sweep glides across a polished chrome logo on a black background, sparkling glints on the metal edges, soft smoke rising from the bottom, slow and elegant luxury brand intro
-```
-
-**Antes de colocar no site:** exporte em MP4 (H.264), deixe cada vídeo com menos de 6 MB
-(dá para comprimir no HandBrake ou no CapCut). A imagem `.webp` de cada um já serve como capa enquanto o vídeo carrega.
-
-**Se a IA colocar uma pessoa mesmo assim:** no Midjourney, adicione `--no people, person, man, hands, face`.
-Nas outras ferramentas, escreva `people, person, man, woman, hands, face, body` no campo "negative prompt".
+**Antes de colocar no site:** exporte em MP4 (H.264) e deixe cada vídeo com menos de 6 MB
+(dá para comprimir no HandBrake ou no CapCut).
 
 ---
 
