@@ -19,15 +19,10 @@
 | `loja-real.webp` | Seção "Onde estamos" |
 | `og.webp` | Prévia do link no WhatsApp e no Google |
 | `precario.webp` | Só para Instagram e Stories (no site, os preços serão texto editável pelo admin) |
-| `logo-fundo-branco.webp` | Precisa de uma versão em fundo preto ou transparente (veja abaixo) |
+| `logo.webp` | Logo em fundo preto (vinheta e redes sociais) |
+| `logo-transparente.png` | Logo sem fundo, para o topo do site e por cima das fotos |
 
-**Falta só:**
-1. **Logo em fundo preto ou transparente.** A atual tem fundo branco e não encaixa no site escuro. Peça de novo na mesma ferramenta:
-   ```
-   Same logo, same design, on a pure black background
-   ```
-   Se der, exporte em PNG transparente.
-2. **Arquivos originais** de todas as imagens. As que chegaram pelo chat vieram comprimidas para 2000px.
+**Falta só:** os **arquivos originais** de todas as imagens. As que chegaram pelo chat vieram comprimidas para 2000px.
 
 ---
 
@@ -51,7 +46,7 @@ até atrapalha: a IA tenta "redesenhar" a cena e muda a imagem.
 | `ferramentas.mp4` | `ferramentas.webp` | `Slow camera slide left to right, smoke drifting over the marble.` |
 | `cadeira.mp4` | `cadeira.webp` | `Chair slowly rotates, smoke rolling around the base, spotlight flickers softly.` |
 | `toalha.mp4` | `toalha.webp` | `Steam rising slowly from the towel, camera still.` |
-| `logo.mp4` | logo em fundo preto | `Light sweep across the chrome letters, sparkles on the edges. Letters stay still.` |
+| `logo.mp4` | `logo.webp` | `Light sweep across the chrome letters, sparkles on the edges. Letters stay still.` |
 
 **Não anime estas:**
 - `precario.webp`: a IA de vídeo deforma letras e números.
