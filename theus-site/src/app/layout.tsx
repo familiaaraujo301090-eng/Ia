@@ -3,7 +3,10 @@ import { Cinzel, Barlow, Barlow_Condensed, Permanent_Marker } from "next/font/go
 import "./globals.css";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { PromoFlash } from "@/components/promo-flash";
-import { ADDRESS, INSTAGRAM_URL, MAPS_URL, PHONE, SITE_URL } from "@/data/site";
+import { ConfigProvider } from "@/components/config-provider";
+import { getSiteConfig } from "@/lib/config-server";
+import { instagramUrl } from "@/lib/config";
+import { SITE_URL } from "@/data/site";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-cinzel" });
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-barlow" });
@@ -47,47 +50,44 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BarberShop",
-  name: "Theus Barbearia",
-  description: "Barbearia masculina especializada em fade, corte social, navalhado, barba e luzes no centro de Buri, SP. Nota 5 estrelas no Google.",
-  url: SITE_URL,
-  telephone: `+${PHONE}`,
-  image: `${SITE_URL}/og.jpg`,
-  logo: `${SITE_URL}/img/logo.png`,
-  priceRange: "$$",
-  currenciesAccepted: "BRL",
-  paymentAccepted: "Dinheiro, Cartão de crédito, Débito, Pix",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: ADDRESS.street,
-    addressLocality: ADDRESS.city,
-    addressRegion: ADDRESS.state,
-    postalCode: ADDRESS.cep,
-    addressCountry: "BR",
-  },
-  geo: { "@type": "GeoCoordinates", latitude: -23.8003457, longitude: -48.5993703 },
-  openingHoursSpecification: [{
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    opens: "09:00",
-    closes: "20:00",
-  }],
-  sameAs: [INSTAGRAM_URL, MAPS_URL],
-  hasMap: MAPS_URL,
-};
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cfg = await getSiteConfig();
+  const c = cfg.contato;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BarberShop",
+    name: "Theus Barbearia",
+    description: cfg.textos.rodapeTexto,
+    url: SITE_URL,
+    telephone: `+${c.whatsapp.replace(/\D/g, "")}`,
+    image: `${SITE_URL}/og.jpg`,
+    logo: `${SITE_URL}/img/logo.png`,
+    priceRange: "$$",
+    currenciesAccepted: "BRL",
+    paymentAccepted: c.pagamento.replace(/\s*·\s*/g, ", "),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: c.rua,
+      addressLocality: c.cidade,
+      addressRegion: c.uf,
+      postalCode: c.cep,
+      addressCountry: "BR",
+    },
+    sameAs: [instagramUrl(cfg), c.mapsUrl],
+    hasMap: c.mapsUrl,
+  };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${cinzel.variable} ${barlow.variable} ${barlowCond.variable} ${marker.variable}`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="min-h-screen antialiased">
-        {children}
-        <WhatsAppFab />
-        <PromoFlash />
+        <ConfigProvider value={cfg}>
+          {children}
+          <WhatsAppFab />
+          <PromoFlash />
+        </ConfigProvider>
       </body>
     </html>
   );

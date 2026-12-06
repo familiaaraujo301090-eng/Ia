@@ -3,19 +3,23 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { supabase, supabaseConfigured, type Haircut } from "@/lib/supabase";
-import { INSTAGRAM, INSTAGRAM_URL, wa } from "@/data/site";
+import { supabase, type Haircut } from "@/lib/supabase";
+import { instagramUrl, waLink } from "@/lib/config";
+import { useConfig } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
 /** Catálogo de cortes cadastrados no admin, com filtro por categoria. */
 export function Gallery() {
+  const cfg = useConfig();
+  const INSTAGRAM = cfg.contato.instagram.replace(/^@/, "");
+  const INSTAGRAM_URL = instagramUrl(cfg);
+  const wa = (m?: string) => waLink(cfg, m);
   const params = useSearchParams();
-  const [cuts, setCuts] = useState<Haircut[] | null>(supabaseConfigured ? null : []);
+  const [cuts, setCuts] = useState<Haircut[] | null>(null);
   const [cat, setCat] = useState<string>("Todos");
   const [open, setOpen] = useState<Haircut | null>(null);
 
   useEffect(() => {
-    if (!supabaseConfigured) return;
     supabase.from("haircuts").select("*").order("display_order")
       .then(({ data }) => setCuts((data as Haircut[]) ?? []));
   }, []);

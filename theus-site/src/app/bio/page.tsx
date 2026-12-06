@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { INSTAGRAM, INSTAGRAM_URL, MAPS_URL, PHONE, PHONE_LABEL, SITE_URL, wa } from "@/data/site";
+import { SITE_URL } from "@/data/site";
+import { getSiteConfig } from "@/lib/config-server";
+import { instagramUrl, phoneLabel, waLink } from "@/lib/config";
 import { WhatsIcon } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -10,16 +12,19 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/bio` },
 };
 
-const LINKS = [
-  { href: wa(), label: "Agendar pelo WhatsApp", sub: "Resposta rápida", main: true, external: true },
-  { href: "/cortes", label: "Catálogo de cortes", sub: "Fade · Navalhado · Barba · Luzes" },
-  { href: "/#servicos", label: "Serviços e preços", sub: "Tabela completa" },
-  { href: INSTAGRAM_URL, label: `@${INSTAGRAM}`, sub: "Portfólio no Instagram", external: true },
-  { href: MAPS_URL, label: "Como chegar", sub: "Centro · Buri, SP", external: true },
-  { href: `tel:+${PHONE}`, label: "Ligar agora", sub: PHONE_LABEL, external: true },
-];
 
-export default function Bio() {
+
+export default async function Bio() {
+  const cfg = await getSiteConfig();
+  const c = cfg.contato;
+  const LINKS = [
+    { href: waLink(cfg), label: "Agendar pelo WhatsApp", sub: "Resposta rápida", main: true, external: true },
+    { href: "/cortes", label: "Catálogo de cortes", sub: cfg.textos.heroTags },
+    { href: "/#servicos", label: "Serviços e preços", sub: "Tabela completa" },
+    { href: instagramUrl(cfg), label: `@${c.instagram.replace(/^@/, "")}`, sub: "Portfólio no Instagram", external: true },
+    { href: c.mapsUrl, label: "Como chegar", sub: `${c.bairro} · ${c.cidade}, ${c.uf}`, external: true },
+    { href: `tel:+${c.whatsapp.replace(/\D/g, "")}`, label: "Ligar agora", sub: phoneLabel(cfg), external: true },
+  ];
   return (
     <main className="relative min-h-screen overflow-hidden">
       <Image src="/img/hero-mobile.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-35" />
@@ -29,7 +34,7 @@ export default function Bio() {
         <div className="relative w-[280px] aspect-[1709/655] sheen logo-sheen">
           <Image src="/img/logo.png" alt="Theus Barbearia" fill priority sizes="280px" className="object-contain" />
         </div>
-        <p className="mt-4 font-cond italic uppercase tracking-[0.3em] text-sm text-silver">Buri · SP</p>
+        <p className="mt-4 font-cond italic uppercase tracking-[0.3em] text-sm text-silver">{c.cidade} · {c.uf}</p>
 
         <ul className="mt-10 w-full flex flex-col gap-3">
           {LINKS.map((l, i) => {
@@ -60,7 +65,7 @@ export default function Bio() {
           })}
         </ul>
 
-        <p className="mt-10 text-sm text-silver-dark">Segunda a sábado · 9h às 20h</p>
+        <p className="mt-10 text-sm text-silver-dark">{cfg.textos.heroStats[2] ? `${cfg.textos.heroStats[2].valor} · ${cfg.textos.heroStats[2].rotulo}` : ""}</p>
         <Link href="/" className="mt-2 text-xs text-silver-dark underline">theus-barbearia.vercel.app</Link>
       </div>
     </main>

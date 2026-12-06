@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { wa } from "@/data/site";
+import { waLink } from "@/lib/config";
+import { useConfig } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
 export function WhatsAppFab() {
+  const cfg = useConfig();
   const path = usePathname();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -15,7 +17,7 @@ export function WhatsAppFab() {
   if (path?.startsWith("/admin") || path === "/bio") return null;
   return (
     <a
-      href={wa()}
+      href={waLink(cfg)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Agendar pelo WhatsApp"

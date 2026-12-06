@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BUCKET, isPromoLive, supabase, type Haircut, type Promotion } from "@/lib/supabase";
 import { CATEGORIAS_SUGERIDAS } from "@/data/site";
+import { SiteEditor } from "@/components/admin/site-editor";
+import { AccountPanel } from "@/components/admin/account-panel";
 
 const label = "font-cond italic uppercase tracking-[0.2em] text-xs text-silver-dark mb-2 block";
 const input =
@@ -210,7 +212,7 @@ function PromoForm({ initial, onSave, onCancel }: { initial?: Partial<Promotion>
 // ── Painel ──────────────────────────────────────────────────────────
 export default function AdminPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"cortes" | "promocoes">("cortes");
+  const [tab, setTab] = useState<"site" | "cortes" | "promocoes" | "conta">("site");
   const [cuts, setCuts] = useState<Haircut[]>([]);
   const [promos, setPromos] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -285,17 +287,21 @@ export default function AdminPage() {
       </header>
 
       <div className="max-w-2xl mx-auto px-4 pt-6">
-        <div className="grid grid-cols-2 gap-2 mb-7">
-          {(["cortes", "promocoes"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={tab === t ? "btn-chrome !py-3" : "btn-ghost !py-3 !text-silver-dark"}
-            >
-              {t === "cortes" ? `Cortes (${cuts.length})` : `Promoções (${promos.length})`}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-7">
+          {([
+            ["site", "Site"],
+            ["cortes", `Cortes (${cuts.length})`],
+            ["promocoes", `Promoções (${promos.length})`],
+            ["conta", "Conta"],
+          ] as const).map(([t, l]) => (
+            <button key={t} onClick={() => setTab(t)} className={tab === t ? "btn-chrome !py-3 !px-2 text-sm" : "btn-ghost !py-3 !px-2 text-sm !text-silver-dark"}>
+              {l}
             </button>
           ))}
         </div>
+
+        {tab === "site" && <SiteEditor />}
+        {tab === "conta" && <AccountPanel />}
 
         {tab === "cortes" && (
           <div>

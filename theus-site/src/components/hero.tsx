@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { wa } from "@/data/site";
+import { waLink } from "@/lib/config";
+import { useConfig } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
 /** Capa: vídeo horizontal no computador e vertical no celular. */
 export function Hero() {
+  const cfg = useConfig();
+  const t = cfg.textos;
   const ref = useRef<HTMLVideoElement>(null);
   const [mobile, setMobile] = useState<boolean | null>(null);
 
@@ -66,36 +69,31 @@ export function Hero() {
           </div>
 
           <p className="mt-6 font-cond italic font-semibold uppercase tracking-[0.3em] text-silver text-sm sm:text-base">
-            Fade · Navalhado · Barba · Luzes
+            {t.heroTags}
           </p>
-          <p className="mt-2 text-silver-dark text-sm sm:text-base">Centro de Buri, SP — desde 2020</p>
+          <p className="mt-2 text-silver-dark text-sm sm:text-base">{t.heroSub}</p>
 
           <p className="mt-8 font-script text-3xl sm:text-4xl chrome -rotate-2 leading-tight">
-            Agende já sua transformação!
+            {t.heroFrase}
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <a href={wa()} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen">
+            <a href={waLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen">
               <WhatsIcon size={18} /> Agendar no WhatsApp
             </a>
             <a href="#servicos" className="btn-ghost">Ver serviços</a>
           </div>
 
           <div className="mt-10 flex items-center gap-6 text-left">
-            <div>
-              <p className="font-cond font-bold italic text-3xl chrome leading-none">5,0 ★</p>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-silver-dark mt-1">Google</p>
-            </div>
-            <div className="w-px h-10 bg-line" />
-            <div>
-              <p className="font-cond font-bold italic text-3xl chrome leading-none">+20 mil</p>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-silver-dark mt-1">Cortes</p>
-            </div>
-            <div className="w-px h-10 bg-line" />
-            <div>
-              <p className="font-cond font-bold italic text-3xl chrome leading-none">Seg–Sáb</p>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-silver-dark mt-1">9h às 20h</p>
-            </div>
+            {t.heroStats.map((st, i) => (
+              <div key={i} className="flex items-center gap-6">
+                {i > 0 && <div className="w-px h-10 bg-line" />}
+                <div>
+                  <p className="font-cond font-bold italic text-3xl chrome leading-none">{st.valor}</p>
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-silver-dark mt-1">{st.rotulo}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

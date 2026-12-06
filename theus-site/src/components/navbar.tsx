@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { wa } from "@/data/site";
+import { waLink } from "@/lib/config";
+import { useConfig } from "./config-provider";
 
 const LINKS = [
   { href: "/#servicos", label: "Serviços" },
@@ -14,6 +15,8 @@ const LINKS = [
 ];
 
 export function Navbar() {
+  const cfg = useConfig();
+  const wa = () => waLink(cfg);
   const path = usePathname();
   const home = path === "/";
   const [scrolled, setScrolled] = useState(!home);
