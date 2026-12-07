@@ -2,13 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "qcotmjupbvqlybsxeadb.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
+    // Fotos e vídeos enviados pelo admin ficam no Vercel Blob.
+    remotePatterns: [{ protocol: "https", hostname: "**.public.blob.vercel-storage.com" }],
   },
 };
 

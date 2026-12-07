@@ -1,22 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { supabase, type Haircut } from "@/lib/supabase";
 import { instagramUrl } from "@/lib/config";
-import { useConfig } from "./config-provider";
+import { useConfig, useHaircuts } from "./config-provider";
 import { Reveal, SectionTitle } from "./ui";
 
 /** Últimos cortes cadastrados pelo Theus no admin. */
 export function CutsPreview() {
   const cfg = useConfig();
-  const [cuts, setCuts] = useState<Haircut[] | null>(null);
-
-  useEffect(() => {
-    supabase.from("haircuts").select("*").order("display_order").limit(6)
-      .then(({ data }) => setCuts((data as Haircut[]) ?? []));
-  }, []);
+  const cuts = useHaircuts().slice(0, 6);
 
   const ig = cfg.contato.instagram.replace(/^@/, "");
 
@@ -25,16 +18,14 @@ export function CutsPreview() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle eyebrow="Feitos na cadeira" title={cfg.textos.cortesTitulo} />
 
-        {cuts !== null && cuts.length === 0 ? (
+        {cuts.length === 0 ? (
           <p className="mt-12 text-center text-silver-dark">
             Veja os cortes mais recentes no Instagram{" "}
             <a href={instagramUrl(cfg)} target="_blank" rel="noopener noreferrer" className="text-white underline">@{ig}</a>.
           </p>
         ) : (
           <div className="mt-14 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-            {cuts === null &&
-              Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-square bg-steel animate-pulse" />)}
-            {cuts?.map((c, i) => (
+            {cuts.map((c, i) => (
               <Reveal key={c.id} delay={i * 60}>
                 <Link href={`/cortes?c=${c.id}`} className="group relative block aspect-square overflow-hidden bg-steel">
                   <Image

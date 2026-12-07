@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SITE_URL } from "@/data/site";
-import { getSiteConfig } from "@/lib/config-server";
+import { getSiteData } from "@/lib/data";
 import { instagramUrl, phoneLabel, waLink } from "@/lib/config";
 import { WhatsIcon } from "@/components/ui";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 
 export default async function Bio() {
-  const cfg = await getSiteConfig();
+  const cfg = (await getSiteData()).config;
   const c = cfg.contato;
   const LINKS = [
     { href: waLink(cfg), label: "Agendar pelo WhatsApp", sub: "Resposta rápida", main: true, external: true },

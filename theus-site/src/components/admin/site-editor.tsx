@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BUCKET, supabase, SUPABASE_URL } from "@/lib/supabase";
-import { BUILTIN_SECTIONS, CONFIG_PATH, DEFAULT_CONFIG, mergeConfig, normalizeLayout, type CustomSection, type SiteConfig, type Stat } from "@/lib/config";
+import { api, uploadFile as sendFile } from "@/lib/admin-client";
+import { BUILTIN_SECTIONS, DEFAULT_CONFIG, normalizeLayout, type CustomSection, type SiteConfig, type Stat } from "@/lib/config";
 
 const label = "font-cond italic uppercase tracking-[0.2em] text-xs text-silver-dark mb-2 block";
 const input =
@@ -60,11 +60,7 @@ function StatsEditor({ stats, onChange }: { stats: Stat[]; onChange: (s: Stat[])
 }
 
 async function uploadFile(file: File, prefix: string) {
-  const ext = (file.name.split(".").pop() ?? "bin").toLowerCase();
-  const path = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: true });
-  if (error) throw error;
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  return sendFile(file, prefix);
 }
 
 function PhotoField({ title, value, fallback, onChange }: { title: string; value: string; fallback: string; onChange: (v: string) => void }) {
@@ -241,18 +237,11 @@ function SectionsEditor({ cfg, set }: { cfg: SiteConfig; set: (c: SiteConfig) =>
 }
 
 /** Editor de tudo que aparece no site. Salva um JSON no Storage do Supabase. */
-export function SiteEditor() {
-  const [cfg, setCfg] = useState<SiteConfig | null>(null);
+export function SiteEditor({ initial }: { initial: SiteConfig }) {
+  const [cfg, setCfg] = useState<SiteConfig | null>(initial);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<"" | "ok" | "erro">("");
   const [dirty, setDirty] = useState(false);
-
-  useEffect(() => {
-    fetch(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${CONFIG_PATH}?t=${Date.now()}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => setCfg(mergeConfig(j)))
-      .catch(() => setCfg(mergeConfig(null)));
-  }, []);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
@@ -271,22 +260,14 @@ export function SiteEditor() {
   async function save() {
     setSaving(true);
     setStatus("");
-    const body = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
-    const opts = { contentType: "application/json", cacheControl: "30", upsert: true };
-    let { error } = await supabase.storage.from(BUCKET).upload(CONFIG_PATH, body, opts);
-    if (error) {
-      // Se o Storage não deixar sobrescrever, apaga e envia de novo.
-      await supabase.storage.from(BUCKET).remove([CONFIG_PATH]);
-      ({ error } = await supabase.storage.from(BUCKET).upload(CONFIG_PATH, body, { ...opts, upsert: false }));
-    }
-    if (error) {
+    try {
+      await api("/api/admin/data?kind=config", { method: "PUT", json: { data: cfg } });
+    } catch (err) {
       setSaving(false);
       setStatus("erro");
-      alert("Não foi possível salvar: " + error.message);
+      alert((err as Error).message);
       return;
     }
-    const { data } = await supabase.auth.getSession();
-    await fetch("/api/revalidate", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } }).catch(() => {});
     setSaving(false);
     setDirty(false);
     setStatus("ok");

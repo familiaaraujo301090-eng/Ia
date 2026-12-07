@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { isPromoLive, supabase, type Promotion } from "@/lib/supabase";
+import { isPromoLive, type Promotion } from "@/lib/types";
 import { waLink } from "@/lib/config";
-import { useConfig } from "./config-provider";
+import { useConfig, usePromotions } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
 const KEY = "promo_flash_dismissed";
@@ -13,6 +13,7 @@ const SHOW_AFTER = 9000;
 /** Janela com a promoção ativa cadastrada no admin. Aparece uma vez por visita. */
 export function PromoFlash() {
   const cfg = useConfig();
+  const promotions = usePromotions();
   const path = usePathname();
   const [promo, setPromo] = useState<Promotion | null>(null);
   const [open, setOpen] = useState(false);
@@ -21,15 +22,12 @@ export function PromoFlash() {
     if (path?.startsWith("/admin")) return;
     try { if (sessionStorage.getItem(KEY)) return; } catch {}
     let timer: ReturnType<typeof setTimeout>;
-    supabase.from("promotions").select("*").eq("active", true).order("created_at", { ascending: false })
-      .then(({ data }) => {
-        const live = (data as Promotion[] | null)?.find(isPromoLive);
-        if (!live) return;
-        setPromo(live);
-        timer = setTimeout(() => setOpen(true), SHOW_AFTER);
-      });
+    const live = [...promotions].sort((a, b) => b.created_at.localeCompare(a.created_at)).find(isPromoLive);
+    if (!live) return;
+    setPromo(live);
+    timer = setTimeout(() => setOpen(true), SHOW_AFTER);
     return () => clearTimeout(timer);
-  }, [path]);
+  }, [path, promotions]);
 
   function close() {
     setOpen(false);

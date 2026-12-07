@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { supabase, type Haircut } from "@/lib/supabase";
+import type { Haircut } from "@/lib/types";
 import { instagramUrl, waLink } from "@/lib/config";
-import { useConfig } from "./config-provider";
+import { useConfig, useHaircuts } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
 /** Catálogo de cortes cadastrados no admin, com filtro por categoria. */
@@ -15,14 +15,10 @@ export function Gallery() {
   const INSTAGRAM_URL = instagramUrl(cfg);
   const wa = (m?: string) => waLink(cfg, m);
   const params = useSearchParams();
-  const [cuts, setCuts] = useState<Haircut[] | null>(null);
+  const cuts: Haircut[] | null = useHaircuts();
   const [cat, setCat] = useState<string>("Todos");
   const [open, setOpen] = useState<Haircut | null>(null);
 
-  useEffect(() => {
-    supabase.from("haircuts").select("*").order("display_order")
-      .then(({ data }) => setCuts((data as Haircut[]) ?? []));
-  }, []);
 
   // Abre direto um corte vindo da página inicial (/cortes?c=id)
   useEffect(() => {

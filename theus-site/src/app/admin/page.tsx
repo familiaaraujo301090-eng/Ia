@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BUCKET, isPromoLive, supabase, type Haircut, type Promotion } from "@/lib/supabase";
+import { isPromoLive, type Haircut, type Promotion } from "@/lib/types";
+import { DEFAULT_CONFIG, type SiteConfig } from "@/lib/config";
+import { api, setStorageMode, uploadFile, type StorageMode } from "@/lib/admin-client";
 import { CATEGORIAS_SUGERIDAS } from "@/data/site";
 import { SiteEditor } from "@/components/admin/site-editor";
 import { AccountPanel } from "@/components/admin/account-panel";
@@ -16,16 +18,15 @@ const smallBtn =
   "text-xs font-cond italic uppercase tracking-wider border border-line px-3 py-1.5 text-silver-dark hover:text-white hover:border-silver-dark transition-colors";
 
 async function uploadPhoto(file: File, prefix = "") {
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `${prefix}${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: true });
-  if (error) throw error;
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  return uploadFile(file, prefix ? "promocoes" : "cortes");
 }
 
 // ── Formulário de corte ─────────────────────────────────────────────
-function HaircutForm({ initial, categories, onSave, onCancel }: {
-  initial?: Partial<Haircut>; categories: string[]; onSave: () => void; onCancel: () => void;
+type CutRow = Pick<Haircut, "name" | "description" | "category" | "image_url">;
+type PromoRow = Pick<Promotion, "title" | "description" | "discount" | "expires_at" | "active" | "image_url">;
+
+function HaircutForm({ initial, categories, onSubmit, onCancel }: {
+  initial?: Partial<Haircut>; categories: string[]; onSubmit: (row: CutRow) => Promise<void>; onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [desc, setDesc] = useState(initial?.description ?? "");
@@ -57,12 +58,8 @@ function HaircutForm({ initial, categories, onSave, onCancel }: {
     if (uploading) return alert("Aguarde o envio da foto terminar.");
     setSaving(true);
     const row = { name: name.trim(), description: desc, category: cat.trim(), image_url: imageUrl };
-    const { error } = initial?.id
-      ? await supabase.from("haircuts").update(row).eq("id", initial.id)
-      : await supabase.from("haircuts").insert(row);
+    try { await onSubmit(row); } catch (err) { alert((err as Error).message); }
     setSaving(false);
-    if (error) return alert("Erro ao salvar: " + error.message);
-    onSave();
   }
 
   return (
@@ -118,7 +115,7 @@ function HaircutForm({ initial, categories, onSave, onCancel }: {
 }
 
 // ── Formulário de promoção ──────────────────────────────────────────
-function PromoForm({ initial, onSave, onCancel }: { initial?: Partial<Promotion>; onSave: () => void; onCancel: () => void }) {
+function PromoForm({ initial, onSubmit, onCancel }: { initial?: Partial<Promotion>; onSubmit: (row: PromoRow) => Promise<void>; onCancel: () => void }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [desc, setDesc] = useState(initial?.description ?? "");
   const [discount, setDiscount] = useState(initial?.discount ?? "");
@@ -150,12 +147,8 @@ function PromoForm({ initial, onSave, onCancel }: { initial?: Partial<Promotion>
     if (uploading) return alert("Aguarde o envio da foto terminar.");
     setSaving(true);
     const row = { title: title.trim(), description: desc, discount, expires_at: expires || null, active, image_url: imageUrl || null };
-    const { error } = initial?.id
-      ? await supabase.from("promotions").update(row).eq("id", initial.id)
-      : await supabase.from("promotions").insert(row);
+    try { await onSubmit(row); } catch (err) { alert((err as Error).message); }
     setSaving(false);
-    if (error) return alert("Erro ao salvar: " + error.message);
-    onSave();
   }
 
   return (
@@ -221,48 +214,88 @@ export default function AdminPage() {
   const [editCut, setEditCut] = useState<Haircut | null>(null);
   const [editPromo, setEditPromo] = useState<Promotion | null>(null);
 
+  const [email, setEmail] = useState("");
+  const [config, setConfig] = useState<SiteConfig>(DEFAULT_CONFIG);
+
   async function load() {
-    setLoading(true);
-    const [{ data: c }, { data: p }] = await Promise.all([
-      supabase.from("haircuts").select("*").order("display_order"),
-      supabase.from("promotions").select("*").order("created_at", { ascending: false }),
-    ]);
-    setCuts((c as Haircut[]) ?? []);
-    setPromos((p as Promotion[]) ?? []);
-    setLoading(false);
+    const d = await api<{ config: SiteConfig; haircuts: Haircut[]; promotions: Promotion[] }>("/api/admin/data");
+    setConfig(d.config);
+    setCuts([...d.haircuts].sort((a, b) => a.display_order - b.display_order));
+    setPromos([...d.promotions].sort((a, b) => b.created_at.localeCompare(a.created_at)));
   }
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) load();
-      else router.push("/admin/login");
-    });
+    api<{ email: string; storage: StorageMode }>("/api/admin/me")
+      .then(async (me) => {
+        setEmail(me.email);
+        setStorageMode(me.storage);
+        await load();
+        setLoading(false);
+      })
+      .catch(() => router.push("/admin/login"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function saveCuts(next: Haircut[], removedFiles: string[] = []) {
+    const ordered = next.map((c, i) => ({ ...c, display_order: i }));
+    await api("/api/admin/data?kind=haircuts", { method: "PUT", json: { data: ordered, removedFiles } });
+    setCuts(ordered);
+  }
+
+  async function savePromos(next: Promotion[], removedFiles: string[] = []) {
+    await api("/api/admin/data?kind=promotions", { method: "PUT", json: { data: next, removedFiles } });
+    setPromos(next);
+  }
+
+  async function submitCut(row: CutRow, id?: string) {
+    if (id) {
+      const old = cuts.find((c) => c.id === id);
+      await saveCuts(cuts.map((c) => (c.id === id ? { ...c, ...row } : c)), old && old.image_url !== row.image_url ? [old.image_url] : []);
+      setEditCut(null);
+    } else {
+      const cut: Haircut = { id: crypto.randomUUID(), ...row, display_order: 0, created_at: new Date().toISOString() };
+      await saveCuts([cut, ...cuts]);
+      setAddingCut(false);
+    }
+  }
+
+  async function submitPromo(row: PromoRow, id?: string) {
+    if (id) {
+      const old = promos.find((p) => p.id === id);
+      await savePromos(promos.map((p) => (p.id === id ? { ...p, ...row } : p)), old?.image_url && old.image_url !== row.image_url ? [old.image_url] : []);
+      setEditPromo(null);
+    } else {
+      const promo: Promotion = { id: crypto.randomUUID(), ...row, created_at: new Date().toISOString() };
+      await savePromos([promo, ...promos]);
+      setAddingPromo(false);
+    }
+  }
+
+  async function moveCut(i: number, d: number) {
+    const j = i + d;
+    if (j < 0 || j >= cuts.length) return;
+    const next = [...cuts];
+    [next[i], next[j]] = [next[j], next[i]];
+    try { await saveCuts(next); } catch (err) { alert((err as Error).message); }
+  }
+
   async function deleteCut(id: string, url: string) {
     if (!confirm("Excluir este corte?")) return;
-    const path = url.split(`/${BUCKET}/`)[1];
-    await Promise.all([
-      supabase.from("haircuts").delete().eq("id", id),
-      path ? supabase.storage.from(BUCKET).remove([path]) : Promise.resolve(),
-    ]);
-    load();
+    try { await saveCuts(cuts.filter((c) => c.id !== id), [url]); } catch (err) { alert((err as Error).message); }
   }
 
   async function deletePromo(id: string) {
     if (!confirm("Excluir esta promoção?")) return;
-    await supabase.from("promotions").delete().eq("id", id);
-    load();
+    const old = promos.find((p) => p.id === id);
+    try { await savePromos(promos.filter((p) => p.id !== id), old?.image_url ? [old.image_url] : []); } catch (err) { alert((err as Error).message); }
   }
 
   async function togglePromo(p: Promotion) {
-    await supabase.from("promotions").update({ active: !p.active }).eq("id", p.id);
-    load();
+    try { await savePromos(promos.map((x) => (x.id === p.id ? { ...x, active: !x.active } : x))); } catch (err) { alert((err as Error).message); }
   }
 
   async function logout() {
-    await supabase.auth.signOut();
+    await api("/api/admin/logout", { method: "POST" }).catch(() => {});
     router.push("/admin/login");
   }
 
@@ -300,8 +333,8 @@ export default function AdminPage() {
           ))}
         </div>
 
-        {tab === "site" && <SiteEditor />}
-        {tab === "conta" && <AccountPanel />}
+        {tab === "site" && <SiteEditor initial={config} />}
+        {tab === "conta" && <AccountPanel email={email} />}
 
         {tab === "cortes" && (
           <div>
@@ -315,13 +348,13 @@ export default function AdminPage() {
             )}
             {addingCut && (
               <div className="mb-5">
-                <HaircutForm categories={categories} onSave={() => { setAddingCut(false); load(); }} onCancel={() => setAddingCut(false)} />
+                <HaircutForm categories={categories} onSubmit={(row) => submitCut(row)} onCancel={() => setAddingCut(false)} />
               </div>
             )}
             <div className="flex flex-col gap-3">
               {cuts.map((c) =>
                 editCut?.id === c.id ? (
-                  <HaircutForm key={c.id} initial={c} categories={categories} onSave={() => { setEditCut(null); load(); }} onCancel={() => setEditCut(null)} />
+                  <HaircutForm key={c.id} initial={c} categories={categories} onSubmit={(row) => submitCut(row, c.id)} onCancel={() => setEditCut(null)} />
                 ) : (
                   <div key={c.id} className="bg-graphite border border-line flex overflow-hidden">
                     <div className="relative w-24 h-24 shrink-0 bg-steel">
@@ -334,6 +367,8 @@ export default function AdminPage() {
                         <p className="text-xs text-silver-dark">{c.category}</p>
                       </div>
                       <div className="flex gap-2 mt-2">
+                        <button onClick={() => moveCut(cuts.indexOf(c), -1)} disabled={cuts.indexOf(c) === 0} className={`${smallBtn} disabled:opacity-30`} aria-label="Subir">↑</button>
+                        <button onClick={() => moveCut(cuts.indexOf(c), 1)} disabled={cuts.indexOf(c) === cuts.length - 1} className={`${smallBtn} disabled:opacity-30`} aria-label="Descer">↓</button>
                         <button onClick={() => { setEditCut(c); setAddingCut(false); }} className={smallBtn}>Editar</button>
                         <button onClick={() => deleteCut(c.id, c.image_url)} className={`${smallBtn} !text-red-400/80 !border-red-500/30`}>Excluir</button>
                       </div>
@@ -358,14 +393,14 @@ export default function AdminPage() {
             )}
             {addingPromo && (
               <div className="mb-5">
-                <PromoForm onSave={() => { setAddingPromo(false); load(); }} onCancel={() => setAddingPromo(false)} />
+                <PromoForm onSubmit={(row) => submitPromo(row)} onCancel={() => setAddingPromo(false)} />
               </div>
             )}
             <div className="flex flex-col gap-3">
               {promos.length === 0 && !addingPromo && <p className="text-center text-silver-dark py-10 text-sm">Nenhuma promoção cadastrada.</p>}
               {promos.map((p) =>
                 editPromo?.id === p.id ? (
-                  <PromoForm key={p.id} initial={p} onSave={() => { setEditPromo(null); load(); }} onCancel={() => setEditPromo(null)} />
+                  <PromoForm key={p.id} initial={p} onSubmit={(row) => submitPromo(row, p.id)} onCancel={() => setEditPromo(null)} />
                 ) : (
                   <div key={p.id} className="bg-graphite border border-line p-4">
                     <div className="flex items-start justify-between gap-3 mb-3">

@@ -3,8 +3,8 @@ import { Cinzel, Barlow, Barlow_Condensed, Permanent_Marker } from "next/font/go
 import "./globals.css";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { PromoFlash } from "@/components/promo-flash";
-import { ConfigProvider } from "@/components/config-provider";
-import { getSiteConfig } from "@/lib/config-server";
+import { SiteDataProvider } from "@/components/config-provider";
+import { getSiteData } from "@/lib/data";
 import { instagramUrl } from "@/lib/config";
 import { SITE_URL } from "@/data/site";
 
@@ -51,7 +51,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const cfg = await getSiteConfig();
+  const data = await getSiteData();
+  const cfg = data.config;
   const c = cfg.contato;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -83,11 +84,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="min-h-screen antialiased">
-        <ConfigProvider value={cfg}>
+        <SiteDataProvider value={data}>
           {children}
           <WhatsAppFab />
           <PromoFlash />
-        </ConfigProvider>
+        </SiteDataProvider>
       </body>
     </html>
   );
