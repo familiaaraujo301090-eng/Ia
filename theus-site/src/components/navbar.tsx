@@ -39,7 +39,7 @@ export function Navbar() {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
-        scrolled || open ? "bg-ink/90 backdrop-blur border-b border-line" : "bg-transparent"
+        open ? "bg-ink border-b border-line" : scrolled ? "bg-ink/95 backdrop-blur border-b border-line" : "bg-transparent"
       }`}
     >
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -60,9 +60,14 @@ export function Navbar() {
           ))}
         </ul>
 
-        <a href={wa()} target="_blank" rel="noopener noreferrer" className="hidden md:inline-flex btn-chrome !py-2.5 !px-5 text-sm">
-          Agendar
-        </a>
+        <div className="hidden md:flex items-center gap-4">
+          <Link href="/admin" className="font-cond italic uppercase tracking-[0.15em] text-xs text-silver-dark hover:text-white transition-colors flex items-center gap-1.5" title="Área do barbeiro">
+            <LockIcon /> Área do barbeiro
+          </Link>
+          <a href={wa()} target="_blank" rel="noopener noreferrer" className="btn-chrome !py-2.5 !px-5 text-sm">
+            Agendar
+          </a>
+        </div>
 
         <button
           className="md:hidden w-11 h-11 flex flex-col items-center justify-center gap-1.5"
@@ -76,7 +81,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="md:hidden fixed inset-x-0 top-16 bottom-0 bg-ink flex flex-col px-6 pt-10 gap-2 animate-slide-up">
+        <div className="md:hidden absolute inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto bg-ink flex flex-col px-6 pt-8 pb-10 gap-2 animate-slide-up">
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -88,8 +93,24 @@ export function Navbar() {
             </Link>
           ))}
           <a href={wa()} target="_blank" rel="noopener noreferrer" className="btn-chrome mt-8">Agendar agora</a>
+          <Link
+            href="/admin"
+            onClick={() => setOpen(false)}
+            className="mt-6 py-3 flex items-center justify-center gap-2 border border-line font-cond italic uppercase tracking-[0.2em] text-sm text-silver hover:text-white"
+          >
+            <LockIcon /> Área do barbeiro
+          </Link>
         </div>
       )}
     </header>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="4" y="11" width="16" height="10" rx="1" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   );
 }

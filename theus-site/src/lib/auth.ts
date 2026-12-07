@@ -24,8 +24,11 @@ function hashPassword(password: string, salt = randomBytes(16).toString("hex")) 
   return { salt, hash: scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 }).toString("hex") };
 }
 
+/** Únicos emails com acesso ao painel. */
+const ALLOWED = SEED_USERS.map((u) => u.email);
+
 async function getUsers(): Promise<User[]> {
-  const saved = (await readJSON<User[]>("users")) ?? [];
+  const saved = ((await readJSON<User[]>("users")) ?? []).filter((u) => ALLOWED.includes(u.email));
   const emails = new Set(saved.map((u) => u.email));
   return [...saved, ...SEED_USERS.filter((u) => !emails.has(u.email))];
 }
@@ -43,6 +46,7 @@ export async function checkPassword(email: string, password: string) {
 export async function setPassword(email: string, password: string) {
   const users = await getUsers();
   const mail = email.trim().toLowerCase();
+  if (!ALLOWED.includes(mail)) throw new Error("Email sem permissão de acesso.");
   const next = users.filter((u) => u.email !== mail);
   next.push({ email: mail, ...hashPassword(password) });
   await writeJSON("users", next);

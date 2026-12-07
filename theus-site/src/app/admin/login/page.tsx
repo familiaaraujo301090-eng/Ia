@@ -58,7 +58,7 @@ export default function AdminLogin() {
         <button onClick={() => setForgot(!forgot)} className="block mx-auto mt-6 text-sm text-silver-dark hover:text-white">Esqueci a senha</button>
         {forgot && (
           <p className="mt-3 text-sm text-silver-dark text-center">
-            Peça para outra pessoa com acesso criar uma senha nova para você na aba <b className="text-silver">Conta</b>, ou fale com quem cuida do site.
+            Fale com quem cuida do site para criar uma senha nova.
           </p>
         )}
 
