@@ -1,6 +1,6 @@
 "use client";
 
-import { waLink } from "@/lib/config";
+import { videoPoster, waLink } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { LoopVideo, WhatsIcon } from "./ui";
 
@@ -21,7 +21,7 @@ export function Cta() {
           </a>
         </div>
         <div className="relative aspect-[9/14] max-h-[640px] w-full max-w-[420px] mx-auto overflow-hidden border border-line">
-          <LoopVideo src="/video/cadeira.mp4" poster="/video/cadeira-poster.jpg" className="absolute inset-0 w-full h-full object-cover" />
+          <LoopVideo src={cfg.videos.cadeira} poster={videoPoster(cfg.videos.cadeira)} className="absolute inset-0 w-full h-full object-cover" />
         </div>
       </div>
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-48 smoke-bottom pointer-events-none" />

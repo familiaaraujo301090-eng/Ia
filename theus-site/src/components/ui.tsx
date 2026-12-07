@@ -31,7 +31,7 @@ export function Reveal({
 /** Vídeo de fundo mudo, em loop, que só toca quando está visível. */
 export function LoopVideo({
   src, poster, className = "", label,
-}: { src: string; poster: string; className?: string; label?: string }) {
+}: { src: string; poster?: string; className?: string; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;

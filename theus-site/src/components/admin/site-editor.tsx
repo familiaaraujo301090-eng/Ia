@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BUCKET, supabase, SUPABASE_URL } from "@/lib/supabase";
-import { CONFIG_PATH, DEFAULT_CONFIG, mergeConfig, type SiteConfig, type Stat } from "@/lib/config";
+import { BUILTIN_SECTIONS, CONFIG_PATH, DEFAULT_CONFIG, mergeConfig, normalizeLayout, type CustomSection, type SiteConfig, type Stat } from "@/lib/config";
 
 const label = "font-cond italic uppercase tracking-[0.2em] text-xs text-silver-dark mb-2 block";
 const input =
@@ -59,19 +59,24 @@ function StatsEditor({ stats, onChange }: { stats: Stat[]; onChange: (s: Stat[])
   );
 }
 
-function PhotoField({ title, value, onChange }: { title: string; value: string; onChange: (v: string) => void }) {
+async function uploadFile(file: File, prefix: string) {
+  const ext = (file.name.split(".").pop() ?? "bin").toLowerCase();
+  const path = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: true });
+  if (error) throw error;
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+function PhotoField({ title, value, fallback, onChange }: { title: string; value: string; fallback: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     setBusy(true);
-    const ext = file.name.split(".").pop() ?? "jpg";
-    const path = `site-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: true });
+    try { onChange(await uploadFile(file, "site")); } catch (err) { alert("Erro ao enviar foto: " + (err as Error).message); }
     setBusy(false);
-    if (error) return alert("Erro ao enviar foto: " + error.message);
-    onChange(supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
   }
   return (
     <div>
@@ -80,17 +85,157 @@ function PhotoField({ title, value, onChange }: { title: string; value: string; 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={value} alt="" className="w-24 h-24 object-cover bg-steel border border-line" />
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={() => ref.current?.click()} disabled={busy} className={small}>
-            {busy ? "Enviando..." : "Trocar foto"}
-          </button>
-          {!value.startsWith("/img/") && (
-            <button type="button" onClick={() => onChange(title.includes("loja") ? DEFAULT_CONFIG.fotos.loja : DEFAULT_CONFIG.fotos.servicos)} className={small}>
-              Voltar à original
-            </button>
-          )}
+          <button type="button" onClick={() => ref.current?.click()} disabled={busy} className={small}>{busy ? "Enviando..." : "Trocar foto"}</button>
+          {value !== fallback && <button type="button" onClick={() => onChange(fallback)} className={small}>Voltar à original</button>}
         </div>
       </div>
       <input ref={ref} type="file" accept="image/*" className="hidden" onChange={pick} />
+    </div>
+  );
+}
+
+/** Lista de fotos: adicionar várias, reordenar e remover. */
+function PhotosEditor({ photos, onChange }: { photos: string[]; onChange: (p: string[]) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(0);
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+    setBusy(files.length);
+    const urls: string[] = [];
+    for (const f of files) {
+      try { urls.push(await uploadFile(f, "galeria")); } catch (err) { alert(`Erro ao enviar ${f.name}: ` + (err as Error).message); }
+      setBusy((n) => n - 1);
+    }
+    onChange([...photos, ...urls]);
+  }
+  return (
+    <div>
+      <span className={label}>Fotos ({photos.length})</span>
+      {photos.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 mb-3">
+          {photos.map((src, i) => (
+            <div key={src + i} className="relative border border-line bg-steel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="w-full aspect-square object-cover" />
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/75">
+                <button type="button" disabled={i === 0} onClick={() => onChange(move(photos, i, -1))} className="w-9 h-8 text-white disabled:opacity-25" aria-label="Mover para antes">‹</button>
+                <button type="button" onClick={() => onChange(photos.filter((_, k) => k !== i))} className="w-9 h-8 text-red-400" aria-label="Remover foto">✕</button>
+                <button type="button" disabled={i === photos.length - 1} onClick={() => onChange(move(photos, i, 1))} className="w-9 h-8 text-white disabled:opacity-25" aria-label="Mover para depois">›</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <button type="button" onClick={() => ref.current?.click()} disabled={busy > 0} className="w-full border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-4 font-cond italic font-bold uppercase disabled:opacity-60">
+        {busy > 0 ? `Enviando ${busy} foto(s)...` : "📷 Adicionar fotos"}
+      </button>
+      <input ref={ref} type="file" accept="image/*" multiple className="hidden" onChange={pick} />
+    </div>
+  );
+}
+
+const VIDEO_SLOTS = [
+  ["hero", "Capa (computador, horizontal)"],
+  ["heroMobile", "Capa (celular, vertical)"],
+  ["maquina", "Sobre — vídeo 1"],
+  ["navalha", "Sobre — vídeo 2"],
+  ["ferramentas", "Faixa das ferramentas"],
+  ["cadeira", "Chamada final (Agende já)"],
+] as const;
+
+function VideoField({ title, value, fallback, onChange }: { title: string; value: string; fallback: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) return alert("Vídeo muito grande. Use um arquivo com menos de 50 MB (ideal: menos de 20 MB).");
+    setBusy(true);
+    try { onChange(await uploadFile(file, "video")); } catch (err) { alert("Erro ao enviar vídeo: " + (err as Error).message); }
+    setBusy(false);
+  }
+  return (
+    <div className="border border-line p-3">
+      <span className={label}>{title}</span>
+      <div className="flex gap-3 items-center">
+        <video src={value} muted loop playsInline autoPlay className="w-28 h-28 object-cover bg-steel border border-line" />
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={() => ref.current?.click()} disabled={busy} className={small}>{busy ? "Enviando vídeo..." : "Trocar vídeo"}</button>
+          {value !== fallback && <button type="button" onClick={() => onChange(fallback)} className={small}>Voltar ao original</button>}
+        </div>
+      </div>
+      <input ref={ref} type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={pick} />
+    </div>
+  );
+}
+
+/** Ordem das seções, mostrar/esconder e seções criadas pelo Theus. */
+function SectionsEditor({ cfg, set }: { cfg: SiteConfig; set: (c: SiteConfig) => void }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const nameOf = (id: string) =>
+    BUILTIN_SECTIONS.find((b) => b.id === id)?.nome ?? `✦ ${cfg.customSections.find((c) => c.id === id)?.titulo || "Nova seção"}`;
+
+  function addSection() {
+    const id = `secao-${Date.now().toString(36)}`;
+    const sec: CustomSection = { id, titulo: "Nova seção", subtitulo: "", texto: "", fotos: [], botao: true };
+    set({ ...cfg, customSections: [...cfg.customSections, sec], layout: [...cfg.layout, { id, visivel: true }] });
+    setEditing(id);
+  }
+  function updateSection(id: string, patch: Partial<CustomSection>) {
+    set({ ...cfg, customSections: cfg.customSections.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+  }
+  function removeSection(id: string) {
+    if (!confirm("Apagar esta seção?")) return;
+    set({ ...cfg, customSections: cfg.customSections.filter((c) => c.id !== id), layout: cfg.layout.filter((l) => l.id !== id) });
+    setEditing(null);
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-silver-dark">A capa fica sempre no topo. Use as setas para mudar a ordem e a caixa para mostrar ou esconder.</p>
+      {cfg.layout.map((item, i) => {
+        const custom = cfg.customSections.find((c) => c.id === item.id);
+        return (
+          <div key={item.id} className={`border ${item.visivel ? "border-line" : "border-line/50 opacity-60"}`}>
+            <div className="flex items-center gap-2 p-2">
+              <input
+                type="checkbox"
+                aria-label={`Mostrar ${nameOf(item.id)}`}
+                checked={item.visivel}
+                onChange={(e) => set({ ...cfg, layout: cfg.layout.map((l, k) => (k === i ? { ...l, visivel: e.target.checked } : l)) })}
+                className="w-5 h-5 accent-white shrink-0"
+              />
+              <span className="flex-1 text-white text-sm truncate">{nameOf(item.id)}</span>
+              {custom && (
+                <button type="button" className={small} onClick={() => setEditing(editing === item.id ? null : item.id)}>
+                  {editing === item.id ? "Fechar" : "Editar"}
+                </button>
+              )}
+              <button type="button" className={small} disabled={i === 0} onClick={() => set({ ...cfg, layout: move(cfg.layout, i, -1) })} aria-label="Subir">↑</button>
+              <button type="button" className={small} disabled={i === cfg.layout.length - 1} onClick={() => set({ ...cfg, layout: move(cfg.layout, i, 1) })} aria-label="Descer">↓</button>
+            </div>
+            {custom && editing === item.id && (
+              <div className="border-t border-line p-3 flex flex-col gap-3 bg-ink/50">
+                <Field title="Título" value={custom.titulo} onChange={(v) => updateSection(custom.id, { titulo: v })} />
+                <Field title="Texto pequeno acima do título" value={custom.subtitulo} onChange={(v) => updateSection(custom.id, { subtitulo: v })} />
+                <Field title="Texto (pule linha para novo parágrafo)" area value={custom.texto} onChange={(v) => updateSection(custom.id, { texto: v })} />
+                <PhotosEditor photos={custom.fotos} onChange={(f) => updateSection(custom.id, { fotos: f })} />
+                <label className="flex items-center gap-3 text-white text-sm">
+                  <input type="checkbox" checked={custom.botao} onChange={(e) => updateSection(custom.id, { botao: e.target.checked })} className="w-5 h-5 accent-white" />
+                  Mostrar botão “Agendar no WhatsApp”
+                </label>
+                <button type="button" onClick={() => removeSection(custom.id)} className={`${small} !text-red-400/80 !border-red-500/30 self-start`}>Apagar seção</button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button type="button" onClick={addSection} className="mt-2 border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-3 font-cond italic font-bold uppercase">
+        + Criar nova seção
+      </button>
     </div>
   );
 }
@@ -119,7 +264,7 @@ export function SiteEditor() {
     return <div className="py-16 flex justify-center"><div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" /></div>;
   }
 
-  function set(next: SiteConfig) { setCfg(next); setDirty(true); setStatus(""); }
+  function set(next: SiteConfig) { setCfg(normalizeLayout(next)); setDirty(true); setStatus(""); }
   const contato = (k: keyof SiteConfig["contato"], v: string) => set({ ...cfg!, contato: { ...cfg!.contato, [k]: v } });
   const texto = (k: keyof SiteConfig["textos"], v: string) => set({ ...cfg!, textos: { ...cfg!.textos, [k]: v } });
 
@@ -258,23 +403,32 @@ export function SiteEditor() {
         <Field title="Título da foto dos serviços" value={cfg.textos.servicosFotoTitulo} onChange={(v) => texto("servicosFotoTitulo", v)} />
       </Block>
 
-      <Block title="Fotos">
-        <PhotoField title="Foto ao lado dos serviços" value={cfg.fotos.servicos} onChange={(v) => set({ ...cfg, fotos: { ...cfg.fotos, servicos: v } })} />
-        <PhotoField title="Foto da loja (Onde estamos)" value={cfg.fotos.loja} onChange={(v) => set({ ...cfg, fotos: { ...cfg.fotos, loja: v } })} />
+      <Block title="Seções da página (ordem e criar novas)" open>
+        <SectionsEditor cfg={cfg} set={set} />
       </Block>
 
-      <Block title="Mostrar no site">
-        {([
-          ["ultimosCortes", "Últimos cortes"],
-          ["sobre", "Sobre a barbearia"],
-          ["faixa", "Faixa das ferramentas"],
-          ["avaliacoes", "Avaliações"],
-          ["mapa", "Mapa"],
-        ] as const).map(([k, l]) => (
-          <label key={k} className="flex items-center gap-3 text-white">
-            <input type="checkbox" checked={cfg.secoes[k]} onChange={(e) => set({ ...cfg, secoes: { ...cfg.secoes, [k]: e.target.checked } })} className="w-5 h-5 accent-white" />
-            {l}
-          </label>
+      <Block title="Galeria de fotos da barbearia">
+        <Field title="Título da galeria" value={cfg.galeria.titulo} onChange={(v) => set({ ...cfg, galeria: { ...cfg.galeria, titulo: v } })} />
+        <Field title="Texto pequeno acima do título" value={cfg.galeria.subtitulo} onChange={(v) => set({ ...cfg, galeria: { ...cfg.galeria, subtitulo: v } })} />
+        <PhotosEditor photos={cfg.galeria.fotos} onChange={(f) => set({ ...cfg, galeria: { ...cfg.galeria, fotos: f } })} />
+        {!cfg.layout.find((l) => l.id === "galeria")?.visivel && (
+          <p className="text-xs text-gold">A galeria está escondida. Ligue em “Seções da página” para ela aparecer no site.</p>
+        )}
+      </Block>
+
+      <Block title="Fotos das seções">
+        <PhotoField title="Foto ao lado dos serviços" value={cfg.fotos.servicos} fallback={DEFAULT_CONFIG.fotos.servicos} onChange={(v) => set({ ...cfg, fotos: { ...cfg.fotos, servicos: v } })} />
+        <PhotoField title="Foto da loja (Onde estamos)" value={cfg.fotos.loja} fallback={DEFAULT_CONFIG.fotos.loja} onChange={(v) => set({ ...cfg, fotos: { ...cfg.fotos, loja: v } })} />
+        <label className="flex items-center gap-3 text-white">
+          <input type="checkbox" checked={cfg.secoes.mapa} onChange={(e) => set({ ...cfg, secoes: { ...cfg.secoes, mapa: e.target.checked } })} className="w-5 h-5 accent-white" />
+          Mostrar o mapa em “Onde estamos”
+        </label>
+      </Block>
+
+      <Block title="Vídeos">
+        <p className="text-sm text-silver-dark">Use vídeos MP4 curtos (até 10 segundos), sem áudio e com menos de 20 MB.</p>
+        {VIDEO_SLOTS.map(([k, l]) => (
+          <VideoField key={k} title={l} value={cfg.videos[k]} fallback={DEFAULT_CONFIG.videos[k]} onChange={(v) => set({ ...cfg, videos: { ...cfg.videos, [k]: v } })} />
         ))}
       </Block>
 

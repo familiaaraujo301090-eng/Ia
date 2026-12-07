@@ -4,19 +4,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { waLink } from "@/lib/config";
+import { isVisible, waLink } from "@/lib/config";
 import { useConfig } from "./config-provider";
 
-const LINKS = [
-  { href: "/#servicos", label: "Serviços" },
+const ALL_LINKS = [
+  { href: "/#servicos", label: "Serviços", section: "servicos" },
   { href: "/cortes", label: "Cortes" },
-  { href: "/#sobre", label: "A Barbearia" },
-  { href: "/#local", label: "Localização" },
+  { href: "/#sobre", label: "A Barbearia", section: "sobre" },
+  { href: "/#galeria", label: "Galeria", section: "galeria" },
+  { href: "/#local", label: "Localização", section: "local" },
 ];
 
 export function Navbar() {
   const cfg = useConfig();
   const wa = () => waLink(cfg);
+  const LINKS = ALL_LINKS.filter((l) => !l.section || (isVisible(cfg, l.section) && (l.section !== "galeria" || cfg.galeria.fotos.length > 0)));
   const path = usePathname();
   const home = path === "/";
   const [scrolled, setScrolled] = useState(!home);

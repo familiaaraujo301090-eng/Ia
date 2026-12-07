@@ -12,3 +12,6 @@ export const CATEGORIAS_SUGERIDAS = [
   "Low Fade",
   "Barba Italiana",
 ];
+
+// Emails que podem criar o próprio acesso em /admin/login → "Primeiro acesso".
+export const ADMIN_EMAILS = ["lamtheux@gmail.com"];

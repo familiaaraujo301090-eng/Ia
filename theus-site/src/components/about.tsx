@@ -1,20 +1,22 @@
 "use client";
 
+import { videoPoster } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { LoopVideo, Reveal, Eyebrow } from "./ui";
 
 /** Sobre a barbearia, com os vídeos da máquina e da navalha. */
 export function About() {
-  const t = useConfig().textos;
+  const cfg = useConfig();
+  const t = cfg.textos;
   return (
     <section id="sobre" className="py-24 sm:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-2 gap-14 items-center">
         <div className="grid grid-cols-2 gap-3 order-2 lg:order-1">
           <Reveal className="relative aspect-[9/16] overflow-hidden border border-line">
-            <LoopVideo src="/video/maquina.mp4" poster="/video/maquina-poster.jpg" className="absolute inset-0 w-full h-full object-cover" />
+            <LoopVideo src={cfg.videos.maquina} poster={videoPoster(cfg.videos.maquina)} className="absolute inset-0 w-full h-full object-cover" />
           </Reveal>
           <Reveal delay={150} className="relative aspect-[9/16] overflow-hidden border border-line mt-16">
-            <LoopVideo src="/video/navalha.mp4" poster="/video/navalha-poster.jpg" className="absolute inset-0 w-full h-full object-cover" />
+            <LoopVideo src={cfg.videos.navalha} poster={videoPoster(cfg.videos.navalha)} className="absolute inset-0 w-full h-full object-cover" />
           </Reveal>
         </div>
 

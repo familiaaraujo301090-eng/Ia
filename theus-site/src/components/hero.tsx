@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { waLink } from "@/lib/config";
+import { videoPoster, waLink } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
@@ -29,7 +29,7 @@ export function Hero() {
     v.play().catch(() => {});
   }, [mobile]);
 
-  const name = mobile ? "hero-mobile" : "hero";
+  const videoSrc = mobile ? cfg.videos.heroMobile : cfg.videos.hero;
 
   return (
     <section className="relative min-h-[100svh] flex items-end md:items-center overflow-hidden">
@@ -42,17 +42,17 @@ export function Hero() {
       {mobile !== null && (
         <video
           ref={ref}
-          key={name}
+          key={videoSrc}
           className="absolute inset-0 w-full h-full object-cover"
           muted
           loop
           playsInline
           autoPlay
           preload="auto"
-          poster={`/video/${name}-poster.jpg`}
+          poster={videoPoster(videoSrc)}
           aria-hidden
         >
-          <source src={`/video/${name}.mp4`} type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
         </video>
       )}
 

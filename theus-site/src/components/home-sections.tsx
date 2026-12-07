@@ -1,14 +1,37 @@
 "use client";
 
 import { useConfig } from "./config-provider";
+import { Services } from "./services";
 import { CutsPreview } from "./cuts-preview";
 import { About } from "./about";
+import { GallerySection } from "./gallery-section";
 import { ToolsBand } from "./tools-band";
 import { Testimonials } from "./testimonials";
+import { Location } from "./location";
+import { Cta } from "./cta";
+import { CustomSection } from "./custom-section";
 
-/** Seções que o Theus pode esconder pelo admin. */
-export function OptionalSections({ part }: { part: "a" | "b" }) {
-  const s = useConfig().secoes;
-  if (part === "a") return <>{s.ultimosCortes && <CutsPreview />}{s.sobre && <About />}</>;
-  return <>{s.faixa && <ToolsBand />}{s.avaliacoes && <Testimonials />}</>;
+const BUILTIN: Record<string, () => React.ReactNode> = {
+  servicos: () => <Services />,
+  ultimosCortes: () => <CutsPreview />,
+  sobre: () => <About />,
+  galeria: () => <GallerySection />,
+  faixa: () => <ToolsBand />,
+  avaliacoes: () => <Testimonials />,
+  local: () => <Location />,
+  cta: () => <Cta />,
+};
+
+/** Monta as seções da página na ordem e visibilidade escolhidas no admin. */
+export function HomeSections() {
+  const cfg = useConfig();
+  return (
+    <>
+      {cfg.layout.filter((l) => l.visivel).map((l) => {
+        if (BUILTIN[l.id]) return <div key={l.id}>{BUILTIN[l.id]()}</div>;
+        const custom = cfg.customSections.find((c) => c.id === l.id);
+        return custom ? <CustomSection key={l.id} section={custom} /> : null;
+      })}
+    </>
+  );
 }

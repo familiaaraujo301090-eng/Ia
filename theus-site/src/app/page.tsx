@@ -1,9 +1,6 @@
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
-import { Services } from "@/components/services";
-import { OptionalSections } from "@/components/home-sections";
-import { Location } from "@/components/location";
-import { Cta } from "@/components/cta";
+import { HomeSections } from "@/components/home-sections";
 import { Footer } from "@/components/footer";
 
 export default function Home() {
@@ -12,11 +9,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Services />
-        <OptionalSections part="a" />
-        <OptionalSections part="b" />
-        <Location />
-        <Cta />
+        <HomeSections />
       </main>
       <Footer />
     </>

@@ -6,6 +6,20 @@ export type Servico = { nome: string; preco: string; destaque?: boolean };
 export type Horario = { dia: string; horario: string; fechado?: boolean };
 export type Avaliacao = { nome: string; texto: string };
 export type Stat = { valor: string; rotulo: string };
+export type LayoutItem = { id: string; visivel: boolean };
+export type CustomSection = { id: string; titulo: string; subtitulo: string; texto: string; fotos: string[]; botao: boolean };
+
+/** Seções fixas do site, na ordem padrão (a capa fica sempre no topo). */
+export const BUILTIN_SECTIONS: { id: string; nome: string }[] = [
+  { id: "servicos", nome: "Serviços e preços" },
+  { id: "ultimosCortes", nome: "Últimos cortes" },
+  { id: "sobre", nome: "Sobre a barbearia" },
+  { id: "galeria", nome: "Galeria da barbearia" },
+  { id: "faixa", nome: "Faixa das ferramentas" },
+  { id: "avaliacoes", nome: "Avaliações" },
+  { id: "local", nome: "Onde estamos" },
+  { id: "cta", nome: "Agende já (chamada final)" },
+];
 
 export type SiteConfig = {
   contato: {
@@ -49,11 +63,18 @@ export type SiteConfig = {
     loja: string;
   };
   secoes: {
-    ultimosCortes: boolean;
-    sobre: boolean;
-    faixa: boolean;
-    avaliacoes: boolean;
     mapa: boolean;
+  };
+  layout: LayoutItem[];
+  customSections: CustomSection[];
+  galeria: { titulo: string; subtitulo: string; fotos: string[] };
+  videos: {
+    hero: string;
+    heroMobile: string;
+    maquina: string;
+    navalha: string;
+    ferramentas: string;
+    cadeira: string;
   };
 };
 
@@ -131,13 +152,25 @@ export const DEFAULT_CONFIG: SiteConfig = {
     loja: "/img/loja-real.webp",
   },
   secoes: {
-    ultimosCortes: true,
-    sobre: true,
-    faixa: true,
-    avaliacoes: true,
     mapa: true,
   },
+  layout: BUILTIN_SECTIONS.map((b) => ({ id: b.id, visivel: b.id !== "galeria" })),
+  customSections: [],
+  galeria: { titulo: "Galeria", subtitulo: "Por dentro da Theus", fotos: [] },
+  videos: {
+    hero: "/video/hero.mp4",
+    heroMobile: "/video/hero-mobile.mp4",
+    maquina: "/video/maquina.mp4",
+    navalha: "/video/navalha.mp4",
+    ferramentas: "/video/ferramentas.mp4",
+    cadeira: "/video/cadeira.mp4",
+  },
 };
+
+/** Capa padrão de cada vídeo original (vídeo novo enviado pelo admin não tem capa). */
+export function videoPoster(url: string) {
+  return url.startsWith("/video/") ? url.replace(/\.mp4$/, "-poster.jpg") : undefined;
+}
 
 export const CONFIG_BUCKET = "haircuts";
 export const CONFIG_PATH = "config/site.json";
@@ -158,7 +191,34 @@ export function mergeConfig(saved: unknown): SiteConfig {
     if (typeof base === "boolean") return typeof over === "boolean" ? over : base;
     return typeof over === "string" ? over : base;
   }
-  return merge(DEFAULT_CONFIG, saved) as SiteConfig;
+  const cfg = merge(DEFAULT_CONFIG, saved) as SiteConfig;
+  return normalizeLayout(cfg);
+}
+
+/** Garante que toda seção fixa e toda seção criada apareça uma vez na ordem. */
+export function normalizeLayout(cfg: SiteConfig): SiteConfig {
+  const customIds = new Set(cfg.customSections.map((c) => c.id));
+  const known = new Set([...BUILTIN_SECTIONS.map((b) => b.id), ...customIds]);
+  const seen = new Set<string>();
+  const layout: LayoutItem[] = [];
+  for (const item of cfg.layout) {
+    if (!item || typeof item.id !== "string" || !known.has(item.id) || seen.has(item.id)) continue;
+    seen.add(item.id);
+    layout.push({ id: item.id, visivel: item.visivel !== false });
+  }
+  for (const b of BUILTIN_SECTIONS) if (!seen.has(b.id)) layout.push({ id: b.id, visivel: b.id !== "galeria" });
+  for (const id of customIds) if (!seen.has(id)) layout.push({ id, visivel: true });
+  const customSections = cfg.customSections.map((c) => ({
+    id: String(c.id), titulo: c.titulo ?? "", subtitulo: c.subtitulo ?? "", texto: c.texto ?? "",
+    fotos: Array.isArray(c.fotos) ? c.fotos.filter((f) => typeof f === "string") : [], botao: c.botao !== false,
+  }));
+  const galeria = { ...cfg.galeria, fotos: Array.isArray(cfg.galeria.fotos) ? cfg.galeria.fotos.filter((f) => typeof f === "string") : [] };
+  return { ...cfg, layout, customSections, galeria };
+}
+
+export function isVisible(cfg: SiteConfig, id: string) {
+  const item = cfg.layout.find((l) => l.id === id);
+  return item ? item.visivel : false;
 }
 
 export function waLink(cfg: SiteConfig, message?: string) {
