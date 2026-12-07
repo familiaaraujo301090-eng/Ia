@@ -6,12 +6,13 @@ import { videoPoster, waLink } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { WhatsIcon } from "./ui";
 
-/** Capa: vídeo horizontal no computador e vertical no celular. */
+/** Capa: foto da barbearia ou vídeo (escolhido no admin). */
 export function Hero() {
   const cfg = useConfig();
   const t = cfg.textos;
   const ref = useRef<HTMLVideoElement>(null);
   const [mobile, setMobile] = useState<boolean | null>(null);
+  const photoMode = cfg.capa.tipo === "foto" && !!cfg.capa.foto;
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -23,16 +24,30 @@ export function Hero() {
 
   useEffect(() => {
     const v = ref.current;
-    if (!v || mobile === null) return;
+    if (!v || mobile === null || photoMode) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     v.load();
     v.play().catch(() => {});
-  }, [mobile]);
+  }, [mobile, photoMode]);
 
   const videoSrc = mobile ? cfg.videos.heroMobile : cfg.videos.hero;
 
   return (
     <section className="relative min-h-[100svh] flex items-end md:items-center overflow-hidden">
+      {photoMode ? (
+        <>
+          {/* Celular: foto ocupando a tela */}
+          <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="100vw" className="object-cover object-[50%_60%] lg:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/45 via-transparent to-transparent lg:hidden" />
+          {/* Computador: a própria foto desfocada no fundo + a foto nítida em destaque */}
+          <Image src={cfg.capa.foto} alt="" fill sizes="100vw" className="hidden lg:block object-cover blur-2xl scale-110 opacity-35" />
+          <div className="hidden lg:block absolute z-[1] right-[5%] lg:right-[8%] top-1/2 -translate-y-1/2 h-[78vh] max-h-[820px] aspect-[9/16] border border-line shadow-[0_30px_80px_rgba(0,0,0,.8)] overflow-hidden">
+            <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="(min-width: 1024px) 460px, 0px" className="object-cover" />
+            <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+          </div>
+        </>
+      ) : (
+        <>
       {/* Imagem fixa enquanto o vídeo carrega */}
       <picture>
         <source media="(max-width: 767px)" srcSet="/img/hero-mobile.webp" />
@@ -56,9 +71,12 @@ export function Hero() {
         </video>
       )}
 
+        </>
+      )}
+
       {/* Escurece para o texto ficar legível */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10 md:bg-gradient-to-r md:from-ink/95 md:via-ink/55 md:to-transparent" />
-      <div className="absolute inset-0 bg-ink/45 md:hidden" />
+      <div className={`absolute inset-0 md:hidden ${photoMode ? "bg-ink/20" : "bg-ink/45"}`} />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
 
       <div className="relative z-10 w-full mx-auto max-w-7xl px-4 sm:px-6 pb-24 md:pb-0 pt-28">

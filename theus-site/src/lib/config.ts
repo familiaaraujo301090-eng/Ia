@@ -62,6 +62,10 @@ export type SiteConfig = {
     servicos: string;
     loja: string;
   };
+  capa: {
+    tipo: string;   // "foto" ou "video"
+    foto: string;
+  };
   secoes: {
     mapa: boolean;
   };
@@ -150,6 +154,10 @@ export const DEFAULT_CONFIG: SiteConfig = {
   fotos: {
     servicos: "/img/toalha.webp",
     loja: "/img/loja-real.webp",
+  },
+  capa: {
+    tipo: "foto",
+    foto: "/img/hero-foto.jpg",
   },
   secoes: {
     mapa: true,

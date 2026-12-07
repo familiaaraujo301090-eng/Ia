@@ -384,6 +384,26 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
         <Field title="Título da foto dos serviços" value={cfg.textos.servicosFotoTitulo} onChange={(v) => texto("servicosFotoTitulo", v)} />
       </Block>
 
+      <Block title="Capa do site (topo)">
+        <div className="grid grid-cols-2 gap-2">
+          {([["foto", "Foto"], ["video", "Vídeo"]] as const).map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => set({ ...cfg, capa: { ...cfg.capa, tipo: v } })}
+              className={cfg.capa.tipo === v ? "btn-chrome !py-3" : "btn-ghost !py-3"}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        {cfg.capa.tipo === "foto" ? (
+          <PhotoField title="Foto da capa (de preferência em pé, como foto de celular)" value={cfg.capa.foto} fallback={DEFAULT_CONFIG.capa.foto} onChange={(v) => set({ ...cfg, capa: { ...cfg.capa, foto: v } })} />
+        ) : (
+          <p className="text-sm text-silver-dark">A capa usa os vídeos “Capa (computador)” e “Capa (celular)” do bloco Vídeos.</p>
+        )}
+      </Block>
+
       <Block title="Seções da página (ordem e criar novas)" open>
         <SectionsEditor cfg={cfg} set={set} />
       </Block>
