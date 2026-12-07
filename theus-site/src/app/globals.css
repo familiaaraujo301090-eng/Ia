@@ -126,3 +126,37 @@ body {
     radial-gradient(60% 120% at 20% 100%, rgba(255,255,255,.10), transparent 60%),
     radial-gradient(50% 100% at 80% 100%, rgba(255,255,255,.08), transparent 60%);
 }
+
+/* ── Movimento da foto da capa ───────────────────────────────── */
+@keyframes kenburns {
+  0%   { transform: scale(1.04) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.14) translate3d(-1.5%, -2%, 0); }
+  100% { transform: scale(1.06) translate3d(1.5%, -1%, 0); }
+}
+.kenburns { animation: kenburns 26s ease-in-out infinite alternate; transform-origin: 50% 60%; will-change: transform; }
+
+@keyframes fogA { from { transform: translate3d(-25%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes fogB { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-25%, 0, 0); } }
+.hero-fog { position: absolute; inset: auto 0 0 0; height: 55%; overflow: hidden; pointer-events: none; }
+.hero-fog::before, .hero-fog::after {
+  content: ""; position: absolute; bottom: -10%; left: 0; width: 200%; height: 100%;
+  background:
+    radial-gradient(40% 45% at 15% 85%, rgba(255,255,255,.16), transparent 70%),
+    radial-gradient(35% 40% at 45% 95%, rgba(255,255,255,.12), transparent 70%),
+    radial-gradient(45% 50% at 75% 88%, rgba(255,255,255,.14), transparent 70%),
+    radial-gradient(30% 35% at 95% 95%, rgba(255,255,255,.10), transparent 70%);
+  filter: blur(18px);
+}
+.hero-fog::before { animation: fogA 38s linear infinite alternate; }
+.hero-fog::after  { animation: fogB 52s linear infinite alternate; opacity: .7; bottom: -18%; }
+
+@keyframes panelGlint { 0%, 78% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
+.panel-glint::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+  animation: panelGlint 9s ease-in-out infinite; pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns, .hero-fog::before, .hero-fog::after, .panel-glint::after { animation: none; }
+}

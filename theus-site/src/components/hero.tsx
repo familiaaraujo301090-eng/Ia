@@ -13,6 +13,19 @@ export function Hero() {
   const ref = useRef<HTMLVideoElement>(null);
   const [mobile, setMobile] = useState<boolean | null>(null);
   const photoMode = cfg.capa.tipo === "foto" && !!cfg.capa.foto;
+  const [scrollY, setScrollY] = useState(0);
+
+  // Parallax: a foto anda mais devagar que a página ao rolar.
+  useEffect(() => {
+    if (!photoMode || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setScrollY(Math.min(window.scrollY, window.innerHeight)));
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+  }, [photoMode]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -37,12 +50,25 @@ export function Hero() {
       {photoMode ? (
         <>
           {/* Celular: foto ocupando a tela */}
-          <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="100vw" className="object-cover object-[50%_60%] lg:hidden" />
+          <div className="absolute inset-0 overflow-hidden lg:hidden" style={{ transform: `translate3d(0, ${scrollY * 0.25}px, 0)` }}>
+            <div className="absolute inset-0 kenburns">
+              <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="100vw" className="object-cover object-[50%_60%]" />
+            </div>
+          </div>
           <div className="absolute inset-0 bg-gradient-to-b from-ink/45 via-transparent to-transparent lg:hidden" />
+          <div className="hero-fog lg:hidden" />
           {/* Computador: a própria foto desfocada no fundo + a foto nítida em destaque */}
-          <Image src={cfg.capa.foto} alt="" fill sizes="100vw" className="hidden lg:block object-cover blur-2xl scale-110 opacity-35" />
-          <div className="hidden lg:block absolute z-[1] right-[5%] lg:right-[8%] top-1/2 -translate-y-1/2 h-[78vh] max-h-[820px] aspect-[9/16] border border-line shadow-[0_30px_80px_rgba(0,0,0,.8)] overflow-hidden">
-            <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="(min-width: 1024px) 460px, 0px" className="object-cover" />
+          <div className="hidden lg:block absolute inset-0 kenburns">
+            <Image src={cfg.capa.foto} alt="" fill sizes="100vw" className="object-cover blur-2xl scale-110 opacity-35" />
+          </div>
+          <div
+            className="hidden lg:block absolute z-[1] right-[5%] lg:right-[8%] top-1/2 h-[78vh] max-h-[820px] aspect-[9/16] border border-line shadow-[0_30px_80px_rgba(0,0,0,.8)] overflow-hidden panel-glint"
+            style={{ transform: `translate3d(0, calc(-50% + ${scrollY * -0.12}px), 0)` }}
+          >
+            <div className="absolute inset-0 kenburns">
+              <Image src={cfg.capa.foto} alt="Theus Barbearia por dentro" fill priority sizes="(min-width: 1024px) 460px, 0px" className="object-cover" />
+            </div>
+            <div className="hero-fog" />
             <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
           </div>
         </>
