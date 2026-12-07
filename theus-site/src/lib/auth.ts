@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { readJSON, writeJSON } from "./store";
+import { blobToken, readJSON, writeJSON } from "./store";
 
 // Login do painel. As senhas ficam guardadas só como hash (scrypt), nunca em texto.
 // Acesso inicial do Theus (troque a senha no painel, aba Conta, depois do primeiro login).
@@ -14,7 +14,7 @@ const MAX_AGE = 60 * 60 * 24 * 30; // 30 dias
 
 /** Chave das sessões. Em produção só existe depois que o Vercel Blob está conectado ao projeto. */
 function secret() {
-  const base = process.env.AUTH_SECRET || process.env.BLOB_READ_WRITE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "theus-local-dev");
+  const base = process.env.AUTH_SECRET || blobToken() || (process.env.NODE_ENV === "production" ? "" : "theus-local-dev");
   return base ? createHash("sha256").update("theus-session:" + base).digest() : null;
 }
 

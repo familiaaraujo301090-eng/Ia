@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { currentAdmin } from "@/lib/auth";
-import { saveLocalFile, storageMode } from "@/lib/store";
+import { blobToken, saveLocalFile, storageMode } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
     const result = await handleUpload({
       body,
       request: req,
+      token: blobToken(),
       onBeforeGenerateToken: async () => {
         if (!(await currentAdmin())) throw new Error("Faça login de novo.");
         return {

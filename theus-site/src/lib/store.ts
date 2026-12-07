@@ -7,7 +7,16 @@ import { del, list, put } from "@vercel/blob";
 // Na Vercel usa o Vercel Blob (variável BLOB_READ_WRITE_TOKEN, criada ao conectar o Blob ao projeto).
 // No computador (sem a variável) usa a pasta .data, só para testes.
 
-export const storageMode = (): "blob" | "local" => (process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "local");
+/** Chave do Vercel Blob: o nome padrão é BLOB_READ_WRITE_TOKEN, mas a Vercel pode criar com outro prefixo. */
+export function blobToken(): string | undefined {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v && k.endsWith("READ_WRITE_TOKEN") && v.startsWith("vercel_blob_rw_")) return v;
+  }
+  return undefined;
+}
+
+export const storageMode = (): "blob" | "local" => (blobToken() ? "blob" : "local");
 
 const LOCAL_DIR = path.join(process.cwd(), ".data");
 
@@ -20,7 +29,7 @@ export async function readJSON<T>(name: DataName): Promise<T | null> {
       const raw = await fs.readFile(path.join(LOCAL_DIR, `${name}.json`), "utf8");
       return JSON.parse(raw) as T;
     }
-    const { blobs } = await list({ prefix: `data/${name}-`, limit: 50 });
+    const { blobs } = await list({ prefix: `data/${name}-`, limit: 50, token: blobToken() });
     if (!blobs.length) return null;
     const latest = blobs.sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
     const res = await fetch(latest.url, { cache: "no-store" });
@@ -44,10 +53,11 @@ export async function writeJSON(name: DataName, data: unknown) {
     addRandomSuffix: true,
     contentType: "application/json",
     cacheControlMaxAge: 60,
+    token: blobToken(),
   });
-  const { blobs } = await list({ prefix: `data/${name}-`, limit: 50 });
+  const { blobs } = await list({ prefix: `data/${name}-`, limit: 50, token: blobToken() });
   const old = blobs.sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt)).slice(3);
-  if (old.length) await del(old.map((b) => b.url)).catch(() => {});
+  if (old.length) await del(old.map((b) => b.url), { token: blobToken() }).catch(() => {});
 }
 
 /** Salva um arquivo enviado pelo admin no modo local (testes). */
@@ -66,5 +76,5 @@ export async function readLocalFile(name: string) {
 /** Apaga arquivos que não são mais usados (só os enviados pelo admin). */
 export async function deleteFiles(urls: string[]) {
   const blobUrls = urls.filter((u) => /\.blob\.vercel-storage\.com\//.test(u));
-  if (storageMode() === "blob" && blobUrls.length) await del(blobUrls).catch(() => {});
+  if (storageMode() === "blob" && blobUrls.length) await del(blobUrls, { token: blobToken() }).catch(() => {});
 }
