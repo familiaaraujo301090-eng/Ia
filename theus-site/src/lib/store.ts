@@ -32,7 +32,8 @@ export async function readJSON<T>(name: DataName): Promise<T | null> {
     const { blobs } = await list({ prefix: `data/${name}-`, limit: 50, token: blobToken() });
     if (!blobs.length) return null;
     const latest = blobs.sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
-    const res = await fetch(latest.url, { cache: "no-store" });
+    // Cada versão tem um endereço único que nunca muda, então pode ficar em cache.
+    const res = await fetch(latest.url, { cache: "force-cache" });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {

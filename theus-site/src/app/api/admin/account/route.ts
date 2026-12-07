@@ -10,13 +10,13 @@ export async function POST(req: Request) {
 
   try {
     if (body.action === "password") {
-      if (typeof body.current !== "string" || !(await checkPassword(me, body.current))) {
+      if (typeof body.current !== "string" || !(await checkPassword(me, body.current.trim()))) {
         return NextResponse.json({ ok: false, error: "Senha atual incorreta." }, { status: 400 });
       }
       if (typeof body.next !== "string" || body.next.length < 8) {
         return NextResponse.json({ ok: false, error: "A nova senha precisa ter pelo menos 8 caracteres." }, { status: 400 });
       }
-      await setPassword(me, body.next);
+      await setPassword(me, body.next.trim());
       return NextResponse.json({ ok: true });
     }
 

@@ -43,11 +43,11 @@ export default function AdminLogin() {
         <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div>
             <label htmlFor="email" className={lbl}>Email</label>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={input} />
+            <input id="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required className={input} />
           </div>
           <div>
             <label htmlFor="senha" className={lbl}>Senha</label>
-            <input id="senha" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required className={input} />
+            <input id="senha" type="password" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} required className={input} />
           </div>
           {error && <p className="text-red-400 text-sm">{error}</p>}
           <button type="submit" disabled={loading} className="btn-chrome mt-2 disabled:opacity-50">
@@ -58,7 +58,7 @@ export default function AdminLogin() {
         <button onClick={() => setForgot(!forgot)} className="block mx-auto mt-6 text-sm text-silver-dark hover:text-white">Esqueci a senha</button>
         {forgot && (
           <p className="mt-3 text-sm text-silver-dark text-center">
-            Fale com quem cuida do site para criar uma senha nova.
+            Fale com quem cuida do site: a senha volta para a inicial e você troca de novo na aba Conta.
           </p>
         )}
 

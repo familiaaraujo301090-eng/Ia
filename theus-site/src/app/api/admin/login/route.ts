@@ -9,9 +9,9 @@ export async function POST(req: Request) {
     );
   }
   const { email, password } = await req.json().catch(() => ({}));
-  if (typeof email !== "string" || typeof password !== "string" || !(await checkPassword(email, password))) {
+  if (typeof email !== "string" || typeof password !== "string" || !(await checkPassword(email.trim(), password.trim()))) {
     return NextResponse.json({ ok: false, error: "Email ou senha incorretos." }, { status: 401 });
   }
-  await createSession(email);
+  await createSession(email.trim());
   return NextResponse.json({ ok: true });
 }
