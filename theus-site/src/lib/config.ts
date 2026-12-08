@@ -7,12 +7,22 @@ export type Horario = { dia: string; horario: string; fechado?: boolean };
 export type Avaliacao = { nome: string; texto: string };
 export type Stat = { valor: string; rotulo: string };
 export type LayoutItem = { id: string; visivel: boolean };
+export type Pacote = {
+  nome: string;
+  descricao: string;
+  inclui: string;     // um item por linha
+  preco: string;
+  precoDe: string;    // preço "de" riscado (opcional)
+  destaque: boolean;
+  foto: string;
+};
 export type CustomSection = { id: string; titulo: string; subtitulo: string; texto: string; fotos: string[]; botao: boolean };
 
 /** Seções fixas do site, na ordem padrão (a capa fica sempre no topo). */
 export const BUILTIN_SECTIONS: { id: string; nome: string }[] = [
   { id: "servicos", nome: "Serviços e preços" },
   { id: "ultimosCortes", nome: "Últimos cortes" },
+  { id: "pacotes", nome: "Pacotes" },
   { id: "sobre", nome: "Sobre a barbearia" },
   { id: "galeria", nome: "Galeria da barbearia" },
   { id: "faixa", nome: "Faixa das ferramentas" },
@@ -72,6 +82,7 @@ export type SiteConfig = {
   layout: LayoutItem[];
   customSections: CustomSection[];
   galeria: { titulo: string; subtitulo: string; fotos: string[] };
+  pacotes: { titulo: string; subtitulo: string; itens: Pacote[] };
   videos: {
     hero: string;
     heroMobile: string;
@@ -165,6 +176,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   layout: BUILTIN_SECTIONS.map((b) => ({ id: b.id, visivel: b.id !== "galeria" })),
   customSections: [],
   galeria: { titulo: "Galeria", subtitulo: "Por dentro da Theus", fotos: [] },
+  pacotes: { titulo: "Pacotes", subtitulo: "Mais por menos", itens: [] },
   videos: {
     hero: "/video/hero.mp4",
     heroMobile: "/video/hero-mobile.mp4",
@@ -203,8 +215,12 @@ export function mergeConfig(saved: unknown): SiteConfig {
   return normalizeLayout(cfg);
 }
 
+const REMOVED_SECTIONS = ["secao-mxdgrv32"];
+
 /** Garante que toda seção fixa e toda seção criada apareça uma vez na ordem. */
 export function normalizeLayout(cfg: SiteConfig): SiteConfig {
+  // A primeira tentativa de "Pacotes" foi feita como seção avulsa; agora existe a seção própria.
+  cfg = { ...cfg, customSections: cfg.customSections.filter((c) => !REMOVED_SECTIONS.includes(c.id)) };
   const customIds = new Set(cfg.customSections.map((c) => c.id));
   const known = new Set([...BUILTIN_SECTIONS.map((b) => b.id), ...customIds]);
   const seen = new Set<string>();
@@ -214,14 +230,29 @@ export function normalizeLayout(cfg: SiteConfig): SiteConfig {
     seen.add(item.id);
     layout.push({ id: item.id, visivel: item.visivel !== false });
   }
-  for (const b of BUILTIN_SECTIONS) if (!seen.has(b.id)) layout.push({ id: b.id, visivel: b.id !== "galeria" });
+  BUILTIN_SECTIONS.forEach((b, i) => {
+    if (seen.has(b.id)) return;
+    // Seção fixa que ainda não estava salva: entra logo depois da seção que vem antes dela na ordem padrão.
+    const prev = BUILTIN_SECTIONS.slice(0, i).reverse().find((p) => seen.has(p.id));
+    const at = prev ? layout.findIndex((l) => l.id === prev.id) + 1 : 0;
+    layout.splice(at, 0, { id: b.id, visivel: b.id !== "galeria" });
+    seen.add(b.id);
+  });
   for (const id of customIds) if (!seen.has(id)) layout.push({ id, visivel: true });
   const customSections = cfg.customSections.map((c) => ({
     id: String(c.id), titulo: c.titulo ?? "", subtitulo: c.subtitulo ?? "", texto: c.texto ?? "",
     fotos: Array.isArray(c.fotos) ? c.fotos.filter((f) => typeof f === "string") : [], botao: c.botao !== false,
   }));
+  const avaliacoes = cfg.avaliacoes.filter((a) => a && (a.nome?.trim() || a.texto?.trim()));
+  const pacotes = {
+    ...cfg.pacotes,
+    itens: (Array.isArray(cfg.pacotes.itens) ? cfg.pacotes.itens : []).map((p) => ({
+      nome: String(p?.nome ?? ""), descricao: String(p?.descricao ?? ""), inclui: String(p?.inclui ?? ""),
+      preco: String(p?.preco ?? ""), precoDe: String(p?.precoDe ?? ""), destaque: !!p?.destaque, foto: String(p?.foto ?? ""),
+    })),
+  };
   const galeria = { ...cfg.galeria, fotos: Array.isArray(cfg.galeria.fotos) ? cfg.galeria.fotos.filter((f) => typeof f === "string") : [] };
-  return { ...cfg, layout, customSections, galeria };
+  return { ...cfg, layout, customSections, galeria, avaliacoes, pacotes };
 }
 
 export function isVisible(cfg: SiteConfig, id: string) {

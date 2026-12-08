@@ -3,6 +3,7 @@
 import { useConfig } from "./config-provider";
 import { Services } from "./services";
 import { CutsPreview } from "./cuts-preview";
+import { Packages } from "./packages";
 import { About } from "./about";
 import { GallerySection } from "./gallery-section";
 import { ToolsBand } from "./tools-band";
@@ -14,6 +15,7 @@ import { CustomSection } from "./custom-section";
 const BUILTIN: Record<string, () => React.ReactNode> = {
   servicos: () => <Services />,
   ultimosCortes: () => <CutsPreview />,
+  pacotes: () => <Packages />,
   sobre: () => <About />,
   galeria: () => <GallerySection />,
   faixa: () => <ToolsBand />,

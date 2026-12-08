@@ -10,6 +10,7 @@ import { useConfig } from "./config-provider";
 const ALL_LINKS = [
   { href: "/#servicos", label: "Serviços", section: "servicos" },
   { href: "/cortes", label: "Cortes" },
+  { href: "/#pacotes", label: "Pacotes", section: "pacotes" },
   { href: "/#sobre", label: "A Barbearia", section: "sobre" },
   { href: "/#galeria", label: "Galeria", section: "galeria" },
   { href: "/#local", label: "Localização", section: "local" },
@@ -18,7 +19,7 @@ const ALL_LINKS = [
 export function Navbar() {
   const cfg = useConfig();
   const wa = () => waLink(cfg);
-  const LINKS = ALL_LINKS.filter((l) => !l.section || (isVisible(cfg, l.section) && (l.section !== "galeria" || cfg.galeria.fotos.length > 0)));
+  const LINKS = ALL_LINKS.filter((l) => !l.section || (isVisible(cfg, l.section) && (l.section !== "galeria" || cfg.galeria.fotos.length > 0) && (l.section !== "pacotes" || cfg.pacotes.itens.some((p) => p.nome.trim()))));
   const path = usePathname();
   const home = path === "/";
   const [scrolled, setScrolled] = useState(!home);

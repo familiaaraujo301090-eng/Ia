@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, uploadFile as sendFile } from "@/lib/admin-client";
-import { BUILTIN_SECTIONS, DEFAULT_CONFIG, normalizeLayout, type CustomSection, type SiteConfig, type Stat } from "@/lib/config";
+import { BUILTIN_SECTIONS, DEFAULT_CONFIG, normalizeLayout, type CustomSection, type Pacote, type SiteConfig, type Stat } from "@/lib/config";
 
 const label = "font-cond italic uppercase tracking-[0.2em] text-xs text-silver-dark mb-2 block";
 const input =
@@ -79,10 +79,14 @@ function PhotoField({ title, value, fallback, onChange }: { title: string; value
       <span className={label}>{title}</span>
       <div className="flex gap-3 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={value} alt="" className="w-24 h-24 object-cover bg-steel border border-line" />
+        {value ? (
+          <img src={value} alt="" className="w-24 h-24 object-cover bg-steel border border-line" />
+        ) : (
+          <span className="w-24 h-24 flex items-center justify-center text-xs text-silver-dark bg-steel border border-dashed border-line">Sem foto</span>
+        )}
         <div className="flex flex-col gap-2">
           <button type="button" onClick={() => ref.current?.click()} disabled={busy} className={small}>{busy ? "Enviando..." : "Trocar foto"}</button>
-          {value !== fallback && <button type="button" onClick={() => onChange(fallback)} className={small}>Voltar à original</button>}
+          {value !== fallback && <button type="button" onClick={() => onChange(fallback)} className={small}>{fallback ? "Voltar à original" : "Remover foto"}</button>}
         </div>
       </div>
       <input ref={ref} type="file" accept="image/*" className="hidden" onChange={pick} />
@@ -307,6 +311,43 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
         <Field title="Texto abaixo da lista" value={cfg.textos.servicosRodape} onChange={(v) => texto("servicosRodape", v)} />
       </Block>
 
+      <Block title="Pacotes">
+        <p className="text-sm text-silver-dark">Combos com preço especial. Aparecem logo abaixo de “Últimos cortes”. Sem pacotes cadastrados, a seção fica escondida.</p>
+        <Field title="Título da seção" value={cfg.pacotes.titulo} onChange={(v) => set({ ...cfg, pacotes: { ...cfg.pacotes, titulo: v } })} />
+        <Field title="Texto pequeno acima do título" value={cfg.pacotes.subtitulo} onChange={(v) => set({ ...cfg, pacotes: { ...cfg.pacotes, subtitulo: v } })} />
+        {cfg.pacotes.itens.map((pk, i) => {
+          const up = (patch: Partial<Pacote>) => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: cfg.pacotes.itens.map((x, k) => (k === i ? { ...x, ...patch } : x)) } });
+          return (
+            <div key={i} className="border border-line p-3 flex flex-col gap-3">
+              <Field title="Nome do pacote" value={pk.nome} onChange={(v) => up({ nome: v })} placeholder="ex.: Corte + Barba" />
+              <div className="grid grid-cols-2 gap-2">
+                <Field title="Preço (R$)" value={pk.preco} onChange={(v) => up({ preco: v })} placeholder="50" />
+                <Field title="Preço “de” riscado (opcional)" value={pk.precoDe} onChange={(v) => up({ precoDe: v })} placeholder="60" />
+              </div>
+              <Field title="O que inclui (um item por linha)" area value={pk.inclui} onChange={(v) => up({ inclui: v })} placeholder={"Corte degradê\nBarba na toalha quente\nSobrancelha"} />
+              <Field title="Descrição curta (opcional)" value={pk.descricao} onChange={(v) => up({ descricao: v })} />
+              <PhotoField title="Foto do pacote (opcional)" value={pk.foto || ""} fallback="" onChange={(v) => up({ foto: v })} />
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-2 text-sm text-silver mr-auto">
+                  <input type="checkbox" checked={pk.destaque} onChange={(e) => up({ destaque: e.target.checked })} className="w-4 h-4 accent-white" />
+                  Destacar (“Mais pedido”)
+                </label>
+                <button type="button" className={small} disabled={i === 0} onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: move(cfg.pacotes.itens, i, -1) } })} aria-label="Subir">↑</button>
+                <button type="button" className={small} disabled={i === cfg.pacotes.itens.length - 1} onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: move(cfg.pacotes.itens, i, 1) } })} aria-label="Descer">↓</button>
+                <button type="button" className={`${small} !text-red-400/80 !border-red-500/30`} onClick={() => confirm(`Remover "${pk.nome || "pacote"}"?`) && set({ ...cfg, pacotes: { ...cfg.pacotes, itens: cfg.pacotes.itens.filter((_, k) => k !== i) } })}>Remover</button>
+              </div>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: [...cfg.pacotes.itens, { nome: "", descricao: "", inclui: "", preco: "", precoDe: "", destaque: false, foto: "" }] } })}
+          className="border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-3 font-cond italic font-bold uppercase"
+        >
+          + Adicionar pacote
+        </button>
+      </Block>
+
       <Block title="Horários">
         {cfg.horarios.map((h, i) => (
           <div key={i} className="grid grid-cols-[110px_1fr_auto] gap-2 items-center">
@@ -427,7 +468,7 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
       </Block>
 
       <Block title="Vídeos">
-        <p className="text-sm text-silver-dark">Use vídeos MP4 curtos (até 10 segundos), sem áudio e com menos de 20 MB.</p>
+        <p className="text-sm text-silver-dark">Use vídeos <b className="text-white">MP4</b> curtos (até 10 segundos), sem áudio e com menos de 20 MB. Vídeos <b className="text-white">.MOV do iPhone</b> podem não tocar em celulares Android e deixam o site lento: no iPhone, vá em Ajustes → Câmera → Formatos → “Mais compatível” antes de gravar.</p>
         {VIDEO_SLOTS.map(([k, l]) => (
           <VideoField key={k} title={l} value={cfg.videos[k]} fallback={DEFAULT_CONFIG.videos[k]} onChange={(v) => set({ ...cfg, videos: { ...cfg.videos, [k]: v } })} />
         ))}
