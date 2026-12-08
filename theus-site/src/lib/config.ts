@@ -29,6 +29,7 @@ export const BUILTIN_SECTIONS: { id: string; nome: string }[] = [
   { id: "galeria", nome: "Galeria da barbearia" },
   { id: "faixa", nome: "Faixa das ferramentas" },
   { id: "avaliacoes", nome: "Avaliações" },
+  { id: "faq", nome: "Perguntas frequentes" },
   { id: "local", nome: "Onde estamos" },
   { id: "cta", nome: "Agende já (chamada final)" },
 ];
@@ -85,6 +86,8 @@ export type SiteConfig = {
   customSections: CustomSection[];
   galeria: { titulo: string; subtitulo: string; fotos: string[] };
   pacotes: { titulo: string; subtitulo: string; itens: Pacote[] };
+  faq: { titulo: string; itens: { pergunta: string; resposta: string }[] };
+  seo: { titulo: string; descricao: string; cidades: string };
   videos: {
     hero: string;
     heroMobile: string;
@@ -179,6 +182,51 @@ export const DEFAULT_CONFIG: SiteConfig = {
   customSections: [],
   galeria: { titulo: "Galeria", subtitulo: "Por dentro da Theus", fotos: [] },
   pacotes: { titulo: "Pacotes", subtitulo: "Mais por menos", itens: [] },
+  faq: {
+    titulo: "Perguntas frequentes",
+    itens: [
+      {
+        pergunta: "Qual a melhor barbearia em Buri?",
+        resposta:
+          "A Theus Barbearia, no centro de Buri, é nota 5,0 no Google e já fez mais de 20 mil cortes desde 2020. Especialista em degradê (fade), navalhado, freestyle, barba na toalha quente e luzes, com atendimento com hora marcada e ambiente climatizado. Para agendar é só chamar no WhatsApp {whatsapp}.",
+      },
+      {
+        pergunta: "Onde encontrar um bom cabeleireiro masculino em Buri SP?",
+        resposta:
+          "Na Theus Barbearia, {endereco}. Cortes masculinos modernos e clássicos: degradê, social, navalhado, americano, moicano, cabelo cacheado e corte na tesoura, além de barba, sobrancelha, hidratação, pigmentação e luzes.",
+      },
+      {
+        pergunta: "Quanto custa um corte de cabelo masculino em Buri?",
+        resposta:
+          "Na Theus Barbearia: {precos}. Aceita Pix, cartão de crédito, débito e dinheiro. Veja também os pacotes: fazendo o corte, outros serviços saem mais baratos.",
+      },
+      {
+        pergunta: "Qual o horário de funcionamento da Theus Barbearia?",
+        resposta: "{horarios}. O atendimento é com hora marcada pelo WhatsApp {whatsapp}, para você chegar e ser atendido sem fila.",
+      },
+      {
+        pergunta: "Precisa agendar ou pode chegar na hora?",
+        resposta:
+          "O ideal é agendar pelo WhatsApp {whatsapp}: a resposta é rápida e você garante o seu horário sem esperar. Se tiver um horário livre, dá para encaixar no dia.",
+      },
+      {
+        pergunta: "A Theus Barbearia faz barba e barboterapia?",
+        resposta:
+          "Sim. Barba tradicional na navalha com toalha quente e barboterapia completa, com vapor, esfoliação, toalha quente e hidratação da barba. Também faz pigmentação para preencher falhas no corte e na barba.",
+      },
+      {
+        pergunta: "Faz luzes, platinado e corte em cabelo cacheado?",
+        resposta:
+          "Sim. Luzes e platinado (nevou) com o corte já incluso, além de cortes para cabelo cacheado e crespo, como o americano e o degradê com textura no topo.",
+      },
+    ],
+  },
+  seo: {
+    titulo: "Barbearia em Buri SP | Theus Barbearia — Corte Masculino, Degradê e Barba",
+    descricao:
+      "Barbearia nota 5,0 no Google no centro de Buri SP. Cabeleireiro masculino especialista em degradê, navalhado, barba na toalha quente e luzes. +20 mil cortes. Agende pelo WhatsApp em minutos.",
+    cidades: "Buri, Itapeva, Capão Bonito, Taquarivaí, Campina do Monte Alegre, Itapetininga",
+  },
   videos: {
     hero: "/video/hero.mp4",
     heroMobile: "/video/hero-mobile.mp4",
@@ -288,4 +336,44 @@ export function instagramUrl(cfg: SiteConfig) {
 export function mapEmbedUrl(cfg: SiteConfig) {
   const q = `${cfg.contato.rua}, ${cfg.contato.bairro}, ${cfg.contato.cidade} - ${cfg.contato.uf}, ${cfg.contato.cep}`;
   return `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed`;
+}
+
+
+/** Texto dos horários, ex.: "Terça a sábado, das 09h às 20h. Segunda e domingo: fechado". */
+export function horariosTexto(cfg: SiteConfig) {
+  const abertos = cfg.horarios.filter((h) => !h.fechado);
+  const fechados = cfg.horarios.filter((h) => h.fechado).map((h) => h.dia.toLowerCase());
+  const grupos = new Map<string, string[]>();
+  for (const h of abertos) grupos.set(h.horario, [...(grupos.get(h.horario) ?? []), h.dia]);
+  const partes = [...grupos.entries()].map(([hora, dias]) => {
+    const d = dias.length > 2 ? `${dias[0]} a ${dias[dias.length - 1].toLowerCase()}` : dias.join(" e ");
+    return `${d}, ${hora.replace(/\s*—\s*/, " às ").replace(/^(\d)/, "das $1")}`;
+  });
+  return partes.join("; ") + (fechados.length ? `. ${fechados.join(" e ").replace(/^./, (c) => c.toUpperCase())}: fechado` : "");
+}
+
+export function enderecoTexto(cfg: SiteConfig) {
+  const c = cfg.contato;
+  return `${c.rua}, ${c.bairro}, ${c.cidade} - ${c.uf}, CEP ${c.cep}`;
+}
+
+export function precosTexto(cfg: SiteConfig) {
+  return cfg.servicos.filter((s) => s.nome && s.preco).map((s) => `${s.nome} R$ ${s.preco}`).join(", ");
+}
+
+/** Troca {whatsapp}, {endereco}, {horarios} e {precos} pelos dados atuais do site. */
+export function fillTokens(cfg: SiteConfig, text: string) {
+  return text
+    .replace(/\{whatsapp\}/g, phoneLabel(cfg))
+    .replace(/\{endereco\}/g, enderecoTexto(cfg))
+    .replace(/\{horarios\}/g, horariosTexto(cfg))
+    .replace(/\{precos\}/g, precosTexto(cfg));
+}
+
+/** Converte "09h — 20h" em ["09:00", "20:00"]. */
+export function parseHorario(h: string): [string, string] | null {
+  const m = h.match(/(\d{1,2})\s*h?\s*(\d{2})?\D+(\d{1,2})\s*h?\s*(\d{2})?/);
+  if (!m) return null;
+  const f = (hh: string, mm?: string) => `${hh.padStart(2, "0")}:${mm ?? "00"}`;
+  return [f(m[1], m[2]), f(m[3], m[4])];
 }

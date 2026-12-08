@@ -5,7 +5,7 @@ import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { PromoFlash } from "@/components/promo-flash";
 import { SiteDataProvider } from "@/components/config-provider";
 import { getSiteData } from "@/lib/data";
-import { instagramUrl } from "@/lib/config";
+import { instagramUrl, parseHorario, waLink } from "@/lib/config";
 import { SITE_URL } from "@/data/site";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-cinzel" });
@@ -17,53 +17,68 @@ const marker = Permanent_Marker({ subsets: ["latin"], weight: "400", variable: "
 
 export const viewport: Viewport = { themeColor: "#050505" };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Barbearia em Buri SP | Theus Barbearia — Fade, Corte e Barba",
-    template: "%s | Theus Barbearia — Buri SP",
-  },
-  description:
-    "Barbearia masculina no centro de Buri, SP. Especialistas em fade, corte social, navalhado, barba e luzes. Nota 5 estrelas no Google. Agende pelo WhatsApp agora.",
-  keywords: [
-    "barbearia buri sp", "barbearia buri", "barbeiro buri sp", "corte de cabelo buri", "fade buri sp",
-    "barba buri sp", "theus barbearia", "barbearia centro buri", "corte masculino buri",
-  ],
-  authors: [{ name: "Theus Barbearia" }],
-  robots: { index: true, follow: true },
-  alternates: { canonical: SITE_URL },
-  verification: { google: "n-FmtKSpHLIHCw8WhaeVQufyVf9imP9WEJSTfZj7VTY" },
-  openGraph: {
-    title: "Barbearia em Buri SP | Theus Barbearia",
-    description: "Fade, navalhado, barba e luzes no centro de Buri, SP. Nota 5 estrelas no Google. Agende pelo WhatsApp.",
-    locale: "pt_BR",
-    type: "website",
-    url: SITE_URL,
-    siteName: "Theus Barbearia",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Theus Barbearia — Buri SP" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Barbearia em Buri SP | Theus Barbearia",
-    description: "Fade, navalhado, barba e luzes no centro de Buri, SP. Nota 5 estrelas.",
-    images: ["/og.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { config: cfg } = await getSiteData();
+  const titulo = cfg.seo.titulo || "Barbearia em Buri SP | Theus Barbearia";
+  const descricao = cfg.seo.descricao;
+  const cidades = cfg.seo.cidades.split(",").map((c) => c.trim().toLowerCase()).filter(Boolean);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: titulo, template: "%s | Theus Barbearia — Buri SP" },
+    description: descricao,
+    keywords: [
+      "barbearia buri", "barbearia em buri", "barbearia buri sp", "barbeiro buri", "cabeleireiro buri", "cabeleireiro masculino buri",
+      "corte de cabelo masculino buri", "degradê buri", "fade buri", "barba buri", "luzes masculino buri", "theus barbearia",
+      ...cidades.map((c) => `barbearia ${c}`),
+    ],
+    authors: [{ name: "Theus Barbearia" }],
+    robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    alternates: { canonical: SITE_URL },
+    verification: { google: "n-FmtKSpHLIHCw8WhaeVQufyVf9imP9WEJSTfZj7VTY" },
+    other: { "geo.region": "BR-SP", "geo.placename": cfg.contato.cidade, "geo.position": "-23.8003457;-48.5993703", ICBM: "-23.8003457, -48.5993703" },
+    openGraph: {
+      title: titulo,
+      description: descricao,
+      locale: "pt_BR",
+      type: "website",
+      url: SITE_URL,
+      siteName: "Theus Barbearia",
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Theus Barbearia — Buri SP" }],
+    },
+    twitter: { card: "summary_large_image", title: titulo, description: descricao, images: ["/og.jpg"] },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const data = await getSiteData();
   const cfg = data.config;
   const c = cfg.contato;
+  const DAYS: Record<string, string> = {
+    segunda: "Monday", terça: "Tuesday", terca: "Tuesday", quarta: "Wednesday", quinta: "Thursday", sexta: "Friday", sábado: "Saturday", sabado: "Saturday", domingo: "Sunday",
+  };
+  const openingHoursSpecification = cfg.horarios
+    .filter((h) => !h.fechado)
+    .map((h) => {
+      const t = parseHorario(h.horario);
+      const day = DAYS[h.dia.trim().toLowerCase().split(/[\s-]/)[0]];
+      return t && day ? { "@type": "OpeningHoursSpecification", dayOfWeek: day, opens: t[0], closes: t[1] } : null;
+    })
+    .filter(Boolean);
+  const precos = cfg.servicos.map((s) => Number(String(s.preco).replace(",", "."))).filter((n) => n > 0);
+  const cidades = cfg.seo.cidades.split(",").map((x) => x.trim()).filter(Boolean);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BarberShop",
+    "@type": ["BarberShop", "HairSalon"],
+    "@id": `${SITE_URL}/#barbearia`,
     name: "Theus Barbearia",
-    description: cfg.textos.rodapeTexto,
+    alternateName: ["Theus", "Barbearia do Theus", "Theu dos Cortes"],
+    description: cfg.seo.descricao,
+    slogan: cfg.textos.heroFrase,
     url: SITE_URL,
     telephone: `+${c.whatsapp.replace(/\D/g, "")}`,
-    image: `${SITE_URL}/og.jpg`,
+    image: [`${SITE_URL}/og.jpg`, `${SITE_URL}/img/hero-foto.jpg`],
     logo: `${SITE_URL}/img/logo.png`,
-    priceRange: "$$",
+    priceRange: precos.length ? `R$ ${Math.min(...precos)} - R$ ${Math.max(...precos)}` : "$$",
     currenciesAccepted: "BRL",
     paymentAccepted: c.pagamento.replace(/\s*·\s*/g, ", "),
     address: {
@@ -74,8 +89,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       postalCode: c.cep,
       addressCountry: "BR",
     },
-    sameAs: [instagramUrl(cfg), c.mapsUrl],
+    geo: { "@type": "GeoCoordinates", latitude: -23.8003457, longitude: -48.5993703 },
     hasMap: c.mapsUrl,
+    openingHoursSpecification,
+    areaServed: cidades.map((nome) => ({ "@type": "City", name: nome })),
+    knowsAbout: ["Corte de cabelo masculino", "Degradê", "Fade", "Navalhado", "Freestyle", "Barba", "Barboterapia", "Luzes masculinas", "Pigmentação", "Cabelo cacheado"],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Serviços da Theus Barbearia",
+      itemListElement: cfg.servicos.filter((s) => s.nome).map((s) => ({
+        "@type": "Offer",
+        price: String(s.preco).replace(",", "."),
+        priceCurrency: "BRL",
+        itemOffered: { "@type": "Service", name: s.nome, areaServed: c.cidade },
+      })),
+    },
+    potentialAction: {
+      "@type": "ReserveAction",
+      target: { "@type": "EntryPoint", urlTemplate: waLink(cfg), actionPlatform: ["http://schema.org/MobileWebPlatform", "http://schema.org/DesktopWebPlatform"] },
+      result: { "@type": "Reservation", name: "Agendamento pelo WhatsApp" },
+    },
+    sameAs: [instagramUrl(cfg), c.mapsUrl],
   };
 
   return (

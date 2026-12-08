@@ -10,6 +10,7 @@ import { ToolsBand } from "./tools-band";
 import { Testimonials } from "./testimonials";
 import { Location } from "./location";
 import { Cta } from "./cta";
+import { Faq } from "./faq";
 import { CustomSection } from "./custom-section";
 
 const BUILTIN: Record<string, () => React.ReactNode> = {
@@ -20,6 +21,7 @@ const BUILTIN: Record<string, () => React.ReactNode> = {
   galeria: () => <GallerySection />,
   faixa: () => <ToolsBand />,
   avaliacoes: () => <Testimonials />,
+  faq: () => <Faq />,
   local: () => <Location />,
   cta: () => <Cta />,
 };

@@ -472,6 +472,38 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
         </button>
       </Block>
 
+      <Block title="Perguntas frequentes (ajudam no Google)">
+        <p className="text-sm text-silver-dark">
+          O Google e a IA dele usam estas respostas quando alguém pesquisa “barbearia em Buri”. Escreva como você responderia a um cliente.
+          Pode usar <b className="text-white">{"{whatsapp}"}</b>, <b className="text-white">{"{endereco}"}</b>, <b className="text-white">{"{horarios}"}</b> e <b className="text-white">{"{precos}"}</b>: o site troca pelos dados atuais.
+        </p>
+        <Field title="Título da seção" value={cfg.faq.titulo} onChange={(v) => set({ ...cfg, faq: { ...cfg.faq, titulo: v } })} />
+        {cfg.faq.itens.map((f, i) => {
+          const up = (patch: Partial<{ pergunta: string; resposta: string }>) => set({ ...cfg, faq: { ...cfg.faq, itens: cfg.faq.itens.map((x, k) => (k === i ? { ...x, ...patch } : x)) } });
+          return (
+            <div key={i} className="border border-line p-3 flex flex-col gap-2">
+              <input value={f.pergunta} onChange={(e) => up({ pergunta: e.target.value })} className={input} placeholder="Pergunta" />
+              <textarea value={f.resposta} rows={4} onChange={(e) => up({ resposta: e.target.value })} className={`${input} resize-y`} placeholder="Resposta" />
+              <div className="flex gap-2 justify-end">
+                <button type="button" className={small} disabled={i === 0} onClick={() => set({ ...cfg, faq: { ...cfg.faq, itens: move(cfg.faq.itens, i, -1) } })}>↑</button>
+                <button type="button" className={small} disabled={i === cfg.faq.itens.length - 1} onClick={() => set({ ...cfg, faq: { ...cfg.faq, itens: move(cfg.faq.itens, i, 1) } })}>↓</button>
+                <button type="button" className={`${small} !text-red-400/80 !border-red-500/30`} onClick={() => set({ ...cfg, faq: { ...cfg.faq, itens: cfg.faq.itens.filter((_, k) => k !== i) } })}>Remover</button>
+              </div>
+            </div>
+          );
+        })}
+        <button type="button" onClick={() => set({ ...cfg, faq: { ...cfg.faq, itens: [...cfg.faq.itens, { pergunta: "", resposta: "" }] } })} className="border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-3 font-cond italic font-bold uppercase">
+          + Adicionar pergunta
+        </button>
+      </Block>
+
+      <Block title="Google (título e descrição)">
+        <p className="text-sm text-silver-dark">É o que aparece no resultado do Google. Título com até ~60 letras e descrição com até ~155.</p>
+        <Field title={`Título no Google (${cfg.seo.titulo.length} letras)`} value={cfg.seo.titulo} onChange={(v) => set({ ...cfg, seo: { ...cfg.seo, titulo: v } })} />
+        <Field title={`Descrição no Google (${cfg.seo.descricao.length} letras)`} area value={cfg.seo.descricao} onChange={(v) => set({ ...cfg, seo: { ...cfg.seo, descricao: v } })} />
+        <Field title="Cidades atendidas (separadas por vírgula)" value={cfg.seo.cidades} onChange={(v) => set({ ...cfg, seo: { ...cfg.seo, cidades: v } })} />
+      </Block>
+
       <Block title="Outros textos">
         <Field title="Título dos últimos cortes" value={cfg.textos.cortesTitulo} onChange={(v) => texto("cortesTitulo", v)} />
         <Field title="Palavras da faixa (separadas por vírgula)" area value={cfg.textos.faixaPalavras} onChange={(v) => texto("faixaPalavras", v)} />
