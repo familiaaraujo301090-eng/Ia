@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { waLink, type Pacote } from "@/lib/config";
+import { bookLink, usesBookingApp, type Pacote } from "@/lib/config";
 import { useConfig } from "./config-provider";
-import { Reveal, SectionTitle, WhatsIcon } from "./ui";
+import { BookIcon, Reveal, SectionTitle } from "./ui";
 
 const money = (v: string) => (v.trim() ? `R$ ${v.trim()}` : "");
 const isFree = (v: string) => /^0+([.,]0+)?$/.test(v.trim());
@@ -24,7 +24,7 @@ export function Packages() {
         <div className={`mt-14 grid gap-5 ${cols}`}>
           {list.map((p, i) => (
             <Reveal key={`${p.nome}-${i}`} delay={i * 90} className="h-full">
-              <PackageCard p={p} wa={waLink(cfg, `Olá Theus! Quero o pacote "${p.nome || p.base}".`)} />
+              <PackageCard p={p} wa={bookLink(cfg, `Olá Theus! Quero o pacote "${p.nome || p.base}".`)} app={usesBookingApp(cfg)} />
             </Reveal>
           ))}
         </div>
@@ -33,7 +33,7 @@ export function Packages() {
   );
 }
 
-function PackageCard({ p, wa }: { p: Pacote; wa: string }) {
+function PackageCard({ p, wa, app }: { p: Pacote; wa: string; app: boolean }) {
   const extras = p.itens.filter((it) => it.nome.trim());
   return (
     <article
@@ -89,7 +89,7 @@ function PackageCard({ p, wa }: { p: Pacote; wa: string }) {
             )}
           </div>
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-chrome !py-3 !px-4 text-sm shrink-0">
-            <WhatsIcon size={16} /> Quero esse
+            <BookIcon app={app} size={16} /> Quero esse
           </a>
         </div>
       </div>

@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isPromoLive, type Promotion } from "@/lib/types";
-import { waLink } from "@/lib/config";
+import { bookLink, usesBookingApp } from "@/lib/config";
 import { useConfig, usePromotions } from "./config-provider";
-import { WhatsIcon } from "./ui";
+import { BookIcon } from "./ui";
 
 const KEY = "promo_flash_dismissed";
 const SHOW_AFTER = 9000;
@@ -59,8 +59,8 @@ export function PromoFlash() {
               Válida até {new Date(promo.expires_at + "T12:00:00").toLocaleDateString("pt-BR")}
             </p>
           )}
-          <a href={waLink(cfg, `Olá Theus! Vi a promoção "${promo.title}" no site e quero agendar.`)} target="_blank" rel="noopener noreferrer" className="btn-chrome mt-2">
-            <WhatsIcon size={18} /> Quero essa promoção
+          <a href={bookLink(cfg, `Olá Theus! Vi a promoção "${promo.title}" no site e quero agendar.`)} target="_blank" rel="noopener noreferrer" className="btn-chrome mt-2">
+            <BookIcon app={usesBookingApp(cfg)} size={18} /> Quero essa promoção
           </a>
         </div>
       </div>

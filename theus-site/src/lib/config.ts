@@ -37,6 +37,7 @@ export const BUILTIN_SECTIONS: { id: string; nome: string }[] = [
 export type SiteConfig = {
   contato: {
     whatsapp: string;        // só números, com DDI e DDD (ex.: 5515997125871)
+    agendamentoUrl: string;  // link do app de agendamento; vazio = agendar pelo WhatsApp
     mensagemWhatsapp: string;
     instagram: string;       // sem @
     mapsUrl: string;
@@ -101,6 +102,7 @@ export type SiteConfig = {
 export const DEFAULT_CONFIG: SiteConfig = {
   contato: {
     whatsapp: "5515997125871",
+    agendamentoUrl: "",
     mensagemWhatsapp: "Olá Theus! Quero agendar um horário.",
     instagram: "theudoscortes",
     mapsUrl: "https://maps.app.goo.gl/dj6Q2Tti3fgYwDKT7",
@@ -321,6 +323,15 @@ export function waLink(cfg: SiteConfig, message?: string) {
   const phone = cfg.contato.whatsapp.replace(/\D/g, "");
   return `https://wa.me/${phone}?text=${encodeURIComponent(message ?? cfg.contato.mensagemWhatsapp)}`;
 }
+
+/** Link dos botões de agendar: o app de agendamento (se configurado) ou o WhatsApp com mensagem pronta. */
+export function bookLink(cfg: SiteConfig, message?: string) {
+  const app = cfg.contato.agendamentoUrl.trim();
+  if (app) return /^https?:\/\//i.test(app) ? app : `https://${app}`;
+  return waLink(cfg, message);
+}
+
+export const usesBookingApp = (cfg: SiteConfig) => cfg.contato.agendamentoUrl.trim().length > 0;
 
 export function phoneLabel(cfg: SiteConfig) {
   const d = cfg.contato.whatsapp.replace(/\D/g, "").replace(/^55/, "");

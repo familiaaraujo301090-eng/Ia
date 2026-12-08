@@ -422,6 +422,13 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
       <Block title="Contato e endereço">
         <Field title="WhatsApp (com 55 e DDD)" value={cfg.contato.whatsapp} onChange={(v) => contato("whatsapp", v)} placeholder="5515997125871" hint="Só números. Ex.: 5515997125871" />
         <Field title="Mensagem automática do WhatsApp" value={cfg.contato.mensagemWhatsapp} onChange={(v) => contato("mensagemWhatsapp", v)} />
+        <Field
+          title="Link do app de agendamento (opcional)"
+          value={cfg.contato.agendamentoUrl}
+          onChange={(v) => contato("agendamentoUrl", v)}
+          placeholder="ex.: https://link-do-seu-app.com/theus"
+          hint="Se preencher, todos os botões “Agendar” do site abrem o aplicativo. Deixe vazio para continuar agendando pelo WhatsApp."
+        />
         <Field title="Instagram (sem @)" value={cfg.contato.instagram} onChange={(v) => contato("instagram", v)} />
         <Field title="Rua e número" value={cfg.contato.rua} onChange={(v) => contato("rua", v)} />
         <div className="grid grid-cols-2 gap-2">

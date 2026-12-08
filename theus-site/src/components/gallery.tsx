@@ -4,16 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import type { Haircut } from "@/lib/types";
-import { instagramUrl, waLink } from "@/lib/config";
+import { bookLink, instagramUrl, usesBookingApp } from "@/lib/config";
 import { useConfig, useHaircuts } from "./config-provider";
-import { WhatsIcon } from "./ui";
+import { BookIcon } from "./ui";
 
 /** Catálogo de cortes cadastrados no admin, com filtro por categoria. */
 export function Gallery() {
   const cfg = useConfig();
   const INSTAGRAM = cfg.contato.instagram.replace(/^@/, "");
   const INSTAGRAM_URL = instagramUrl(cfg);
-  const wa = (m?: string) => waLink(cfg, m);
+  const wa = (m?: string) => bookLink(cfg, m);
   const params = useSearchParams();
   const cuts: Haircut[] | null = useHaircuts();
   const [cat, setCat] = useState<string>("Todos");
@@ -126,7 +126,7 @@ export function Gallery() {
               <h2 className="font-display font-extrabold uppercase text-3xl chrome leading-tight">{open.name}</h2>
               {open.description && <p className="text-silver leading-relaxed">{open.description}</p>}
               <a href={wa(`Olá Theus! Vi no site e quero agendar este corte: ${open.name}.`)} target="_blank" rel="noopener noreferrer" className="btn-chrome mt-2">
-                <WhatsIcon size={18} /> Agendar esse corte
+                <BookIcon app={usesBookingApp(cfg)} size={18} /> Agendar esse corte
               </a>
 
               {similar.length > 0 && (

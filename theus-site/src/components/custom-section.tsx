@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { waLink, type CustomSection as Section } from "@/lib/config";
+import { bookLink, usesBookingApp, type CustomSection as Section } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { PhotoGrid, PhotoLightbox } from "./photo-lightbox";
-import { Reveal, SectionTitle, WhatsIcon } from "./ui";
+import { BookIcon, Reveal, SectionTitle } from "./ui";
 
 /** Seção criada pelo Theus no admin: título, texto e fotos. */
 export function CustomSection({ section }: { section: Section }) {
@@ -27,8 +27,8 @@ export function CustomSection({ section }: { section: Section }) {
                 <p key={i} className={i === 0 ? "text-silver text-lg leading-relaxed" : "text-silver-dark leading-relaxed"}>{p}</p>
               ))}
               {section.botao && (
-                <a href={waLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome self-start mt-2" style={hasPhotos ? undefined : { alignSelf: "center" }}>
-                  <WhatsIcon size={18} /> Agendar no WhatsApp
+                <a href={bookLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome self-start mt-2" style={hasPhotos ? undefined : { alignSelf: "center" }}>
+                  <BookIcon app={usesBookingApp(cfg)} size={18} /> {usesBookingApp(cfg) ? "Agendar horário" : "Agendar no WhatsApp"}
                 </a>
               )}
             </Reveal>
@@ -40,7 +40,7 @@ export function CustomSection({ section }: { section: Section }) {
           )}
           {!hasText && section.botao && (
             <div className="text-center">
-              <a href={waLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome"><WhatsIcon size={18} /> Agendar no WhatsApp</a>
+              <a href={bookLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome"><BookIcon app={usesBookingApp(cfg)} size={18} /> {usesBookingApp(cfg) ? "Agendar horário" : "Agendar no WhatsApp"}</a>
             </div>
           )}
         </div>

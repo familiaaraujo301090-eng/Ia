@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { waLink } from "@/lib/config";
+import { bookLink } from "@/lib/config";
 import { useConfig } from "./config-provider";
 import { Reveal, SectionTitle } from "./ui";
 
@@ -19,7 +19,7 @@ export function Services() {
             {cfg.servicos.map((s, i) => (
               <Reveal as="li" key={`${s.nome}-${i}`} delay={Math.min(i, 10) * 50}>
                 <a
-                  href={waLink(cfg, `Olá Theus! Quero agendar: ${s.nome}.`)}
+                  href={bookLink(cfg, `Olá Theus! Quero agendar: ${s.nome}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`slant group flex items-center justify-between gap-4 px-7 sm:px-9 py-4 sm:py-5 transition-transform hover:translate-x-1 ${

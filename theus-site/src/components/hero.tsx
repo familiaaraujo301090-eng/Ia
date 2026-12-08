@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { videoPoster, waLink } from "@/lib/config";
+import { bookLink, usesBookingApp, videoPoster } from "@/lib/config";
 import { useConfig } from "./config-provider";
-import { WhatsIcon } from "./ui";
+import { BookIcon } from "./ui";
 
 /** Capa: foto da barbearia ou vídeo (escolhido no admin). */
 export function Hero() {
@@ -122,8 +122,8 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <a href={waLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen">
-              <WhatsIcon size={18} /> Agendar no WhatsApp
+            <a href={bookLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen">
+              <BookIcon app={usesBookingApp(cfg)} size={18} /> {usesBookingApp(cfg) ? "Agendar horário" : "Agendar no WhatsApp"}
             </a>
             <a href="#servicos" className="btn-ghost">Ver serviços</a>
           </div>

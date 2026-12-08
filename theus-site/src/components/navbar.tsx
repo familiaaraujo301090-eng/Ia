@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { isVisible, waLink } from "@/lib/config";
+import { bookLink, isVisible } from "@/lib/config";
 import { useConfig } from "./config-provider";
 
 const ALL_LINKS = [
@@ -18,7 +18,7 @@ const ALL_LINKS = [
 
 export function Navbar() {
   const cfg = useConfig();
-  const wa = () => waLink(cfg);
+  const wa = () => bookLink(cfg);
   const LINKS = ALL_LINKS.filter((l) => !l.section || (isVisible(cfg, l.section) && (l.section !== "galeria" || cfg.galeria.fotos.length > 0) && (l.section !== "pacotes" || cfg.pacotes.itens.some((p) => p.nome.trim()))));
   const path = usePathname();
   const home = path === "/";

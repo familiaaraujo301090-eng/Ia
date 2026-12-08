@@ -1,5 +1,5 @@
 import { getSiteData } from "@/lib/data";
-import { enderecoTexto, fillTokens, horariosTexto, instagramUrl, phoneLabel, waLink } from "@/lib/config";
+import { bookLink, enderecoTexto, fillTokens, horariosTexto, instagramUrl, phoneLabel, usesBookingApp, waLink } from "@/lib/config";
 import { SITE_URL } from "@/data/site";
 
 export const revalidate = 300;
@@ -23,7 +23,7 @@ Barbearia masculina e cabeleireiro masculino no centro de ${c.cidade}, ${c.uf}. 
 Atende também: ${cfg.seo.cidades}.
 
 ## Contato e agendamento
-- WhatsApp: ${phoneLabel(cfg)} — ${waLink(cfg)}
+- WhatsApp: ${phoneLabel(cfg)} — ${waLink(cfg)}${usesBookingApp(cfg) ? `\n- Agendamento online: ${bookLink(cfg)}` : ""}
 - Endereço: ${enderecoTexto(cfg)}
 - Google Maps: ${c.mapsUrl}
 - Instagram: ${instagramUrl(cfg)}

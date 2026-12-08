@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { waLink } from "@/lib/config";
+import { bookLink, usesBookingApp } from "@/lib/config";
 import { useConfig } from "./config-provider";
-import { WhatsIcon } from "./ui";
+import { BookIcon } from "./ui";
 
 export function WhatsAppFab() {
   const cfg = useConfig();
@@ -17,14 +17,14 @@ export function WhatsAppFab() {
   if (path?.startsWith("/admin") || path === "/bio") return null;
   return (
     <a
-      href={waLink(cfg)}
+      href={bookLink(cfg)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Agendar pelo WhatsApp"
+      aria-label="Agendar horário"
       className="fixed bottom-5 right-4 z-50 btn-chrome sheen shadow-[0_8px_30px_rgba(0,0,0,.6)] text-sm transition-all duration-500"
       style={{ opacity: show ? 1 : 0, transform: show ? "none" : "translateY(16px)" }}
     >
-      <WhatsIcon size={18} /> Agendar
+      <BookIcon app={usesBookingApp(cfg)} size={18} /> Agendar
     </a>
   );
 }

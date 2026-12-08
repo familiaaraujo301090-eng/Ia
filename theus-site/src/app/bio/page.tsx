@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { SITE_URL } from "@/data/site";
 import { getSiteData } from "@/lib/data";
-import { instagramUrl, phoneLabel, waLink } from "@/lib/config";
-import { WhatsIcon } from "@/components/ui";
+import { bookLink, instagramUrl, phoneLabel, usesBookingApp, waLink } from "@/lib/config";
+import { CalendarIcon, WhatsIcon } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Links",
@@ -18,7 +18,10 @@ export default async function Bio() {
   const cfg = (await getSiteData()).config;
   const c = cfg.contato;
   const LINKS = [
-    { href: waLink(cfg), label: "Agendar pelo WhatsApp", sub: "Resposta rápida", main: true, external: true },
+    usesBookingApp(cfg)
+      ? { href: bookLink(cfg), label: "Agendar horário", sub: "Escolha o dia e a hora", main: true, external: true }
+      : { href: waLink(cfg), label: "Agendar pelo WhatsApp", sub: "Resposta rápida", main: true, external: true },
+    ...(usesBookingApp(cfg) ? [{ href: waLink(cfg), label: "WhatsApp", sub: phoneLabel(cfg), external: true }] : []),
     { href: "/cortes", label: "Catálogo de cortes", sub: cfg.textos.heroTags },
     { href: "/#servicos", label: "Serviços e preços", sub: "Tabela completa" },
     { href: instagramUrl(cfg), label: `@${c.instagram.replace(/^@/, "")}`, sub: "Portfólio no Instagram", external: true },
@@ -41,7 +44,7 @@ export default async function Bio() {
             const inner = (
               <>
                 <span className="flex items-center gap-3">
-                  {l.main && <WhatsIcon size={20} />}
+                  {l.main && (usesBookingApp(cfg) ? <CalendarIcon size={20} /> : <WhatsIcon size={20} />)}
                   <span>
                     <span className="block font-cond italic font-bold uppercase text-lg leading-tight">{l.label}</span>
                     <span className={`block text-xs ${l.main ? "text-black/60" : "text-silver-dark"}`}>{l.sub}</span>

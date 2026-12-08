@@ -5,7 +5,7 @@ import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { PromoFlash } from "@/components/promo-flash";
 import { SiteDataProvider } from "@/components/config-provider";
 import { getSiteData } from "@/lib/data";
-import { instagramUrl, parseHorario, waLink } from "@/lib/config";
+import { bookLink, instagramUrl, parseHorario } from "@/lib/config";
 import { SITE_URL } from "@/data/site";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-cinzel" });
@@ -106,8 +106,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     },
     potentialAction: {
       "@type": "ReserveAction",
-      target: { "@type": "EntryPoint", urlTemplate: waLink(cfg), actionPlatform: ["http://schema.org/MobileWebPlatform", "http://schema.org/DesktopWebPlatform"] },
-      result: { "@type": "Reservation", name: "Agendamento pelo WhatsApp" },
+      target: { "@type": "EntryPoint", urlTemplate: bookLink(cfg), actionPlatform: ["http://schema.org/MobileWebPlatform", "http://schema.org/DesktopWebPlatform"] },
+      result: { "@type": "Reservation", name: "Agendamento de horário" },
     },
     sameAs: [instagramUrl(cfg), c.mapsUrl],
   };

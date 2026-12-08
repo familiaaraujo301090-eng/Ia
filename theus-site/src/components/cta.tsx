@@ -1,8 +1,8 @@
 "use client";
 
-import { videoPoster, waLink } from "@/lib/config";
+import { bookLink, usesBookingApp, videoPoster } from "@/lib/config";
 import { useConfig } from "./config-provider";
-import { LoopVideo, WhatsIcon } from "./ui";
+import { BookIcon, LoopVideo } from "./ui";
 
 /** Chamada final com o vídeo da cadeira girando. */
 export function Cta() {
@@ -16,8 +16,8 @@ export function Cta() {
             {cfg.textos.ctaTitulo}
           </h2>
           <p className="text-silver max-w-md">{cfg.textos.ctaTexto}</p>
-          <a href={waLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen text-base">
-            <WhatsIcon size={20} /> Chamar no WhatsApp
+          <a href={bookLink(cfg)} target="_blank" rel="noopener noreferrer" className="btn-chrome sheen text-base">
+            <BookIcon app={usesBookingApp(cfg)} size={20} /> {usesBookingApp(cfg) ? "Agendar horário" : "Chamar no WhatsApp"}
           </a>
         </div>
         <div className="relative aspect-[9/14] max-h-[640px] w-full max-w-[420px] mx-auto overflow-hidden border border-line">
