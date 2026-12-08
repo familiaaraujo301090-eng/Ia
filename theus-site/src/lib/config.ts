@@ -7,12 +7,14 @@ export type Horario = { dia: string; horario: string; fechado?: boolean };
 export type Avaliacao = { nome: string; texto: string };
 export type Stat = { valor: string; rotulo: string };
 export type LayoutItem = { id: string; visivel: boolean };
+export type PacoteItem = { nome: string; preco: string; precoDe: string };
 export type Pacote = {
-  nome: string;
+  nome: string;        // título do pacote (ex.: "Fez o corte?")
+  base: string;        // serviço principal (ex.: "Corte Degradê / Social")
   descricao: string;
-  inclui: string;     // um item por linha
-  preco: string;
-  precoDe: string;    // preço "de" riscado (opcional)
+  itens: PacoteItem[]; // serviços que saem mais baratos junto com o principal
+  preco: string;       // preço fechado do combo (opcional)
+  precoDe: string;     // preço "de" riscado do combo (opcional)
   destaque: boolean;
   foto: string;
 };
@@ -246,10 +248,17 @@ export function normalizeLayout(cfg: SiteConfig): SiteConfig {
   const avaliacoes = cfg.avaliacoes.filter((a) => a && (a.nome?.trim() || a.texto?.trim()));
   const pacotes = {
     ...cfg.pacotes,
-    itens: (Array.isArray(cfg.pacotes.itens) ? cfg.pacotes.itens : []).map((p) => ({
-      nome: String(p?.nome ?? ""), descricao: String(p?.descricao ?? ""), inclui: String(p?.inclui ?? ""),
-      preco: String(p?.preco ?? ""), precoDe: String(p?.precoDe ?? ""), destaque: !!p?.destaque, foto: String(p?.foto ?? ""),
-    })),
+    itens: (Array.isArray(cfg.pacotes.itens) ? cfg.pacotes.itens : []).map((raw) => {
+      const p = raw as Partial<Pacote> & { inclui?: string };
+      // Formato antigo: "inclui" era uma lista de texto, um item por linha.
+      const itens: PacoteItem[] = Array.isArray(p.itens)
+        ? p.itens.map((it) => ({ nome: String(it?.nome ?? ""), preco: String(it?.preco ?? ""), precoDe: String(it?.precoDe ?? "") }))
+        : String(p.inclui ?? "").split("\n").map((l) => l.trim()).filter(Boolean).map((nome) => ({ nome, preco: "", precoDe: "" }));
+      return {
+        nome: String(p.nome ?? ""), base: String(p.base ?? ""), descricao: String(p.descricao ?? ""), itens,
+        preco: String(p.preco ?? ""), precoDe: String(p.precoDe ?? ""), destaque: !!p.destaque, foto: String(p.foto ?? ""),
+      };
+    }),
   };
   const galeria = { ...cfg.galeria, fotos: Array.isArray(cfg.galeria.fotos) ? cfg.galeria.fotos.filter((f) => typeof f === "string") : [] };
   return { ...cfg, layout, customSections, galeria, avaliacoes, pacotes };

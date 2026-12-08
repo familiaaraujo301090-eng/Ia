@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, uploadFile as sendFile } from "@/lib/admin-client";
-import { BUILTIN_SECTIONS, DEFAULT_CONFIG, normalizeLayout, type CustomSection, type Pacote, type SiteConfig, type Stat } from "@/lib/config";
+import { BUILTIN_SECTIONS, DEFAULT_CONFIG, normalizeLayout, type CustomSection, type Pacote, type PacoteItem, type SiteConfig, type Stat } from "@/lib/config";
 
 const label = "font-cond italic uppercase tracking-[0.2em] text-xs text-silver-dark mb-2 block";
 const input =
@@ -240,6 +240,97 @@ function SectionsEditor({ cfg, set }: { cfg: SiteConfig; set: (c: SiteConfig) =>
   );
 }
 
+/** Pacotes: serviço principal + serviços que saem mais baratos junto. */
+function PackagesEditor({ cfg, set }: { cfg: SiteConfig; set: (c: SiteConfig) => void }) {
+  const pk = cfg.pacotes;
+  const priceOf = (nome: string) => cfg.servicos.find((s) => s.nome.trim().toLowerCase() === nome.trim().toLowerCase())?.preco ?? "";
+  const setItens = (itens: Pacote[]) => set({ ...cfg, pacotes: { ...pk, itens } });
+  const upPk = (i: number, patch: Partial<Pacote>) => setItens(pk.itens.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  const empty: Pacote = { nome: "", base: "", descricao: "", itens: [{ nome: "", preco: "", precoDe: "" }], preco: "", precoDe: "", destaque: false, foto: "" };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-silver-dark">
+        Monte os pacotes: o cliente faz um serviço principal e os outros saem mais baratos. Aparecem logo abaixo de “Últimos cortes”.
+        Pode criar quantos quiser. Sem pacotes, a seção fica escondida.
+      </p>
+      <datalist id="lista-servicos">{cfg.servicos.map((s) => <option key={s.nome} value={s.nome} />)}</datalist>
+      <Field title="Título da seção" value={pk.titulo} onChange={(v) => set({ ...cfg, pacotes: { ...pk, titulo: v } })} />
+      <Field title="Texto pequeno acima do título" value={pk.subtitulo} onChange={(v) => set({ ...cfg, pacotes: { ...pk, subtitulo: v } })} />
+
+      {pk.itens.map((p, i) => (
+        <div key={i} className="border border-line p-3 flex flex-col gap-3 bg-ink/40">
+          <p className="font-cond italic uppercase tracking-wider text-white">Pacote {i + 1}</p>
+          <Field title="Nome do pacote" value={p.nome} onChange={(v) => upPk(i, { nome: v })} placeholder="ex.: Fez o corte? Leve mais" />
+          <label className="block">
+            <span className={label}>Serviço principal (fazendo esse…)</span>
+            <input list="lista-servicos" value={p.base} onChange={(e) => upPk(i, { base: e.target.value })} className={input} placeholder="ex.: Corte Degradê / Social" />
+          </label>
+
+          <div>
+            <span className={label}>…estes saem mais baratos</span>
+            <div className="flex flex-col gap-2">
+              {p.itens.map((it, k) => {
+                const upIt = (patch: Partial<PacoteItem>) => upPk(i, { itens: p.itens.map((x, j) => (j === k ? { ...x, ...patch } : x)) });
+                return (
+                  <div key={k} className="border border-line p-2 flex flex-col gap-2">
+                    <input
+                      list="lista-servicos"
+                      value={it.nome}
+                      onChange={(e) => {
+                        const nome = e.target.value;
+                        const normal = priceOf(nome);
+                        upIt(normal && !it.precoDe ? { nome, precoDe: normal } : { nome });
+                      }}
+                      className={input}
+                      placeholder="Serviço (ex.: Barba Tradicional)"
+                    />
+                    <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-silver-dark text-xs">De R$</span>
+                        <input value={it.precoDe} inputMode="decimal" onChange={(e) => upIt({ precoDe: e.target.value })} className={`${input} pl-14`} placeholder="30" />
+                      </div>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-silver-dark text-xs">Por R$</span>
+                        <input value={it.preco} inputMode="decimal" onChange={(e) => upIt({ preco: e.target.value })} className={`${input} pl-14`} placeholder="20" />
+                      </div>
+                      <button type="button" className={`${small} !text-red-400/80 !border-red-500/30`} onClick={() => upPk(i, { itens: p.itens.filter((_, j) => j !== k) })} aria-label="Remover serviço">✕</button>
+                    </div>
+                  </div>
+                );
+              })}
+              <button type="button" onClick={() => upPk(i, { itens: [...p.itens, { nome: "", preco: "", precoDe: "" }] })} className="border border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-2 text-sm font-cond italic uppercase">
+                + Serviço com desconto
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <Field title="Preço do combo (opcional)" value={p.preco} onChange={(v) => upPk(i, { preco: v })} placeholder="ex.: 50" />
+            <Field title="Combo “de” (opcional)" value={p.precoDe} onChange={(v) => upPk(i, { precoDe: v })} placeholder="ex.: 60" />
+          </div>
+          <Field title="Descrição curta (opcional)" value={p.descricao} onChange={(v) => upPk(i, { descricao: v })} />
+          <PhotoField title="Foto (opcional)" value={p.foto || ""} fallback="" onChange={(v) => upPk(i, { foto: v })} />
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-silver mr-auto">
+              <input type="checkbox" checked={p.destaque} onChange={(e) => upPk(i, { destaque: e.target.checked })} className="w-4 h-4 accent-white" />
+              Destacar (“Mais pedido”)
+            </label>
+            <button type="button" className={small} disabled={i === 0} onClick={() => setItens(move(pk.itens, i, -1))} aria-label="Subir">↑</button>
+            <button type="button" className={small} disabled={i === pk.itens.length - 1} onClick={() => setItens(move(pk.itens, i, 1))} aria-label="Descer">↓</button>
+            <button type="button" className={small} onClick={() => setItens([...pk.itens.slice(0, i + 1), { ...p, nome: p.nome ? `${p.nome} (cópia)` : "", itens: p.itens.map((x) => ({ ...x })) }, ...pk.itens.slice(i + 1)])}>Duplicar</button>
+            <button type="button" className={`${small} !text-red-400/80 !border-red-500/30`} onClick={() => confirm(`Remover "${p.nome || "pacote"}"?`) && setItens(pk.itens.filter((_, k) => k !== i))}>Remover</button>
+          </div>
+        </div>
+      ))}
+
+      <button type="button" onClick={() => setItens([...pk.itens, empty])} className="border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-4 font-cond italic font-bold uppercase">
+        + Criar novo pacote
+      </button>
+    </div>
+  );
+}
+
 /** Editor de tudo que aparece no site. Salva um JSON no Storage do Supabase. */
 export function SiteEditor({ initial }: { initial: SiteConfig }) {
   const [cfg, setCfg] = useState<SiteConfig | null>(initial);
@@ -312,40 +403,7 @@ export function SiteEditor({ initial }: { initial: SiteConfig }) {
       </Block>
 
       <Block title="Pacotes">
-        <p className="text-sm text-silver-dark">Combos com preço especial. Aparecem logo abaixo de “Últimos cortes”. Sem pacotes cadastrados, a seção fica escondida.</p>
-        <Field title="Título da seção" value={cfg.pacotes.titulo} onChange={(v) => set({ ...cfg, pacotes: { ...cfg.pacotes, titulo: v } })} />
-        <Field title="Texto pequeno acima do título" value={cfg.pacotes.subtitulo} onChange={(v) => set({ ...cfg, pacotes: { ...cfg.pacotes, subtitulo: v } })} />
-        {cfg.pacotes.itens.map((pk, i) => {
-          const up = (patch: Partial<Pacote>) => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: cfg.pacotes.itens.map((x, k) => (k === i ? { ...x, ...patch } : x)) } });
-          return (
-            <div key={i} className="border border-line p-3 flex flex-col gap-3">
-              <Field title="Nome do pacote" value={pk.nome} onChange={(v) => up({ nome: v })} placeholder="ex.: Corte + Barba" />
-              <div className="grid grid-cols-2 gap-2">
-                <Field title="Preço (R$)" value={pk.preco} onChange={(v) => up({ preco: v })} placeholder="50" />
-                <Field title="Preço “de” riscado (opcional)" value={pk.precoDe} onChange={(v) => up({ precoDe: v })} placeholder="60" />
-              </div>
-              <Field title="O que inclui (um item por linha)" area value={pk.inclui} onChange={(v) => up({ inclui: v })} placeholder={"Corte degradê\nBarba na toalha quente\nSobrancelha"} />
-              <Field title="Descrição curta (opcional)" value={pk.descricao} onChange={(v) => up({ descricao: v })} />
-              <PhotoField title="Foto do pacote (opcional)" value={pk.foto || ""} fallback="" onChange={(v) => up({ foto: v })} />
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="flex items-center gap-2 text-sm text-silver mr-auto">
-                  <input type="checkbox" checked={pk.destaque} onChange={(e) => up({ destaque: e.target.checked })} className="w-4 h-4 accent-white" />
-                  Destacar (“Mais pedido”)
-                </label>
-                <button type="button" className={small} disabled={i === 0} onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: move(cfg.pacotes.itens, i, -1) } })} aria-label="Subir">↑</button>
-                <button type="button" className={small} disabled={i === cfg.pacotes.itens.length - 1} onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: move(cfg.pacotes.itens, i, 1) } })} aria-label="Descer">↓</button>
-                <button type="button" className={`${small} !text-red-400/80 !border-red-500/30`} onClick={() => confirm(`Remover "${pk.nome || "pacote"}"?`) && set({ ...cfg, pacotes: { ...cfg.pacotes, itens: cfg.pacotes.itens.filter((_, k) => k !== i) } })}>Remover</button>
-              </div>
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => set({ ...cfg, pacotes: { ...cfg.pacotes, itens: [...cfg.pacotes.itens, { nome: "", descricao: "", inclui: "", preco: "", precoDe: "", destaque: false, foto: "" }] } })}
-          className="border-2 border-dashed border-line hover:border-silver text-silver-dark hover:text-white py-3 font-cond italic font-bold uppercase"
-        >
-          + Adicionar pacote
-        </button>
+        <PackagesEditor cfg={cfg} set={set} />
       </Block>
 
       <Block title="Horários">
