@@ -6,7 +6,7 @@ from PIL import Image
 aqui = Path(__file__).parent
 P = json.load(open(aqui / sys.argv[1]))
 for k in sys.argv[2:]:
-    pasta = next(aqui.glob(f"*-{k}-criasse"))
+    pasta = sorted(aqui.glob(f"*-{k}-criasse"))[-1]
     for n, prompt in enumerate(P[k]["prompts"], 1):
         alvo = pasta / f"{n}.jpg"
         if alvo.exists():

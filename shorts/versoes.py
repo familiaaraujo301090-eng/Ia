@@ -7,8 +7,8 @@ aqui = Path(__file__).parent
 postar = aqui.parent / "postar"
 LOTE4 = {113: "jo", 114: "setenta", 115: "alexandre3", 116: "sapo", 117: "sanders", 118: "ratos",
          119: "prego", 120: "pescador", 121: "viuva", 122: "marshmallow"}
-ANIME = {"naruto", "tanjiro", "kakashi", "gojo", "goku", "itachi", "nanami", "zoro"}
-FE = {"moises", "judas", "jo", "viuva", "davi", "jose", "pedro", "prodigo", "jonas", "alexandre3"}
+ANIME = {"naruto", "tanjiro", "kakashi", "gojo", "goku", "itachi", "nanami", "zoro", "luffy", "levi", "vegeta"}
+FE = {"moises", "judas", "jo", "viuva", "davi", "jose", "pedro", "prodigo", "jonas", "alexandre3", "davirei", "sansao", "lazaro", "madalena"}
 
 def mapa():
     m = dict(LOTE4)
@@ -37,7 +37,7 @@ SO_TEXTO = "--so-texto" in sys.argv
 for n in [int(a) for a in sys.argv[1:] if a.isdigit()]:
     orig = next(postar.glob(f"{n}-*.mp4"))
     k = m.get(n)
-    pasta = next(aqui.glob(f"*-{k}-criasse")) if k else None
+    pasta = sorted(aqui.glob(f"*-{k}-criasse"))[-1] if k else None
     falas = (pasta / "roteiro.txt").read_text(encoding="utf-8").split("\n") if pasta else [""]
     cfg = json.load(open(pasta / "video.json")) if pasta else {}
     primeira = re.split(r"(?<=[.?!])\s", falas[0].replace("*", ""))[0]
