@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Idade,Inter ExtraBold,78,&H0060C8F0,&H0060C8F0,&H00101010,&H96000000,0,0,0,0,100,100,4,0,1,6,4,8,60,60,335,1
+Style: Gancho,Inter ExtraBold,82,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,3,18,0,8,70,70,260,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:02.60,Gancho,,0,0,0,,{\fad(0,200)}A NOITE DA\N{\c&H004AD8FF}DÉCIMA PRAGA{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.60,0:00:03.52,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}PARTE 2
+Dialogue: 0,0:00:14.42,0:00:16.80,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}00:00
+Dialogue: 0,0:00:25.02,0:00:29.39,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}600.000
+Dialogue: 0,0:00:37.12,0:00:40.98,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}VENTO LESTE
+Dialogue: 0,0:00:43.52,0:00:47.02,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}2010
+Dialogue: 0,0:00:47.02,0:00:52.60,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}12 HORAS
+Dialogue: 0,0:01:03.74,0:01:09.27,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}SEGUE ➜
