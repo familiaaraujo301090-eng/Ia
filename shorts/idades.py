@@ -36,7 +36,7 @@ if cfg.get("gancho"):
     txt = cfg["gancho"].replace("|", "\\N").replace("[", "{\\c" + amarelo + "}").replace("]", "{\\c&H00FFFFFF&}")
     leg.append(modelos.dialogo(1, 0.0, fim_gancho, "Gancho", "{\\fad(0,200)}" + txt))
 for k, (par, rotulo) in enumerate(marcas):
-    a = fim_gancho if k == 0 else max(fim_gancho, comeco[par] - base.TRANSICAO)
+    a = max(fim_gancho, comeco[par] - base.TRANSICAO) if (k or cfg.get("rotulo_so_na_cena")) else fim_gancho
     b = comeco[marcas[k + 1][0]] - base.TRANSICAO if k + 1 < len(marcas) else total
     if cfg.get("rotulo_so_na_cena"):  # rotulo some quando a cena termina
         b = min(b, comeco.get(par + 1, total) - base.TRANSICAO)

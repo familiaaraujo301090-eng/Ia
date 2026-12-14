@@ -1,0 +1,18 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Idade,Inter ExtraBold,78,&H0060C8F0,&H0060C8F0,&H00101010,&H96000000,0,0,0,0,100,100,4,0,1,6,4,8,60,60,335,1
+Style: Gancho,Inter ExtraBold,82,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,3,18,0,8,70,70,260,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:02.60,Gancho,,0,0,0,,{\fad(0,200)}AS MURALHAS DE\N{\c&H004AD8FF}JERICÓ{\c&H00FFFFFF&} CAINDO
+Dialogue: 0,0:00:08.76,0:00:13.54,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}6 DIAS
+Dialogue: 0,0:00:20.96,0:00:23.51,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}DIA 7
+Dialogue: 0,0:00:39.42,0:00:43.54,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}RAABE
+Dialogue: 0,0:00:43.54,0:00:48.73,Idade,,0,0,0,,{\fscx140\fscy140\t(0,160,\fscx100\fscy100)}SEGUE ➜
