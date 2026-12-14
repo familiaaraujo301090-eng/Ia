@@ -27,5 +27,65 @@
    "A dark Egyptian city at midnight, a single red mark on a wooden door, eerie silence, full moon. Flat 2D cartoon vector illustration, simple geometric shapes, characters with big round heads and tiny dot eyes, 2D explainer animation style, full scene with detailed background, warm cinematic light, film grain.",
    "A cartoon boy with short curly black hair, brown skin and an orange hoodie looking back at the viewer over his shoulder in a dark Egyptian alley, an oil lamp in his hand glowing. Flat 2D cartoon vector illustration, simple geometric shapes, characters with big round heads and tiny dot eyes, 2D explainer animation style, full scene with detailed background, warm cinematic light, film grain."
   ]
+ },
+ "egito2": {
+  "num": 165,
+  "nome": "a-noite-da-decima-praga-parte-2",
+  "clima": "pulso",
+  "prompts": []
+ },
+ "arca": {
+  "num": 166,
+  "nome": "e-se-voce-acordasse-na-arca-de-noe",
+  "clima": "piano",
+  "prompts": []
+ },
+ "golias": {
+  "num": 167,
+  "nome": "e-se-voce-visse-davi-e-golias",
+  "clima": "epica",
+  "prompts": []
+ },
+ "jonas": {
+  "num": 168,
+  "nome": "e-se-voce-fosse-engolido-com-jonas",
+  "clima": "sombria",
+  "prompts": []
+ },
+ "daniel": {
+  "num": 169,
+  "nome": "e-se-voce-passasse-a-noite-na-cova-dos-leoes",
+  "clima": "sombria",
+  "prompts": []
+ },
+ "babel": {
+  "num": 170,
+  "nome": "e-se-voce-trabalhasse-na-torre-de-babel",
+  "clima": "pulso",
+  "prompts": []
+ },
+ "jerico": {
+  "num": 171,
+  "nome": "e-se-voce-visse-as-muralhas-de-jerico-cairem",
+  "clima": "epica",
+  "prompts": []
+ },
+ "aguas": {
+  "num": 172,
+  "nome": "e-se-voce-visse-jesus-andar-sobre-a-agua",
+  "clima": "sombria",
+  "prompts": []
+ },
+ "paes": {
+  "num": 173,
+  "nome": "e-se-voce-estivesse-na-multiplicacao-dos-paes",
+  "clima": "piano",
+  "prompts": []
+ },
+ "tumulo": {
+  "num": 174,
+  "nome": "e-se-voce-estivesse-no-tumulo-no-terceiro-dia",
+  "clima": "piano",
+  "prompts": []
  }
 }

@@ -1,0 +1,41 @@
+{
+ "titulo": "",
+ "gancho": "E SE VOCÊ TRABALHASSE|NA [TORRE DE BABEL]?",
+ "gancho_dur": 2.6,
+ "fade_in": 0,
+ "barra": true,
+ "whoosh": true,
+ "max_palavras": 3,
+ "max_letras": 16,
+ "rotulo_so_na_cena": true,
+ "idade_tam": 78,
+ "narracao": "narracao.wav",
+ "tempos": "tempos.json",
+ "imagens": [],
+ "cenas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "musica": "musica.wav",
+ "volume_musica": 0.12,
+ "idades": {
+  "2": "1 LÍNGUA",
+  "4": "ETEMENANKI",
+  "11": "BABEL = CONFUSÃO",
+  "12": "PENTECOSTES",
+  "15": "SEGUE ➜"
+ }
+}

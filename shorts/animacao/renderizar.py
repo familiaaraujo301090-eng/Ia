@@ -21,7 +21,13 @@ import motor  # noqa: E402
 
 FPS = 30
 pasta = Path(sys.argv[1]).resolve()
-cenas = importlib.import_module(sys.argv[2]).CENAS
+if sys.argv[2].startswith("ep:"):
+    import compor
+    import episodios
+    _ep = next(e for e in episodios.EPS if e[0] == sys.argv[2][3:])
+    cenas = [compor.cena(spec) for _, spec, _ in _ep[5]]
+else:
+    cenas = importlib.import_module(sys.argv[2]).CENAS
 cfg = json.loads((pasta / "video.json").read_text(encoding="utf-8"))
 tempos = json.loads((pasta / "tempos.json").read_text(encoding="utf-8"))
 voz, sr = sf.read(pasta / "narracao.wav")
