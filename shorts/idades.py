@@ -24,7 +24,7 @@ for a, _, _, par in tempos:
 marcas = sorted((int(p), r) for p, r in cfg["idades"].items())
 dourado = modelos.ass_cor("#F0C860")
 leg = modelos.cabecalho([
-    f"Style: Idade,Inter ExtraBold,120,{dourado},{dourado},&H00101010,&H96000000,0,0,0,0,100,100,4,0,1,6,4,8,60,60,335,1",
+    f"Style: Idade,Inter ExtraBold,{cfg.get('idade_tam', 120)},{dourado},{dourado},&H00101010,&H96000000,0,0,0,0,100,100,4,0,1,6,4,8,60,60,335,1",
 ])
 # Gancho: texto grande lido sem som no primeiro meio segundo (sem fade de entrada)
 fim_gancho = 0.0
@@ -38,6 +38,8 @@ if cfg.get("gancho"):
 for k, (par, rotulo) in enumerate(marcas):
     a = fim_gancho if k == 0 else max(fim_gancho, comeco[par] - base.TRANSICAO)
     b = comeco[marcas[k + 1][0]] - base.TRANSICAO if k + 1 < len(marcas) else total
+    if cfg.get("rotulo_so_na_cena"):  # rotulo some quando a cena termina
+        b = min(b, comeco.get(par + 1, total) - base.TRANSICAO)
     pop = "\\fscx140\\fscy140\\t(0,160,\\fscx100\\fscy100)"
     leg.append(modelos.dialogo(0, a, b, "Idade", f"{{{pop}}}{rotulo}"))
 (pasta / "idades.ass").write_text("\n".join(leg) + "\n", encoding="utf-8")

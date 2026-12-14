@@ -11,8 +11,8 @@ for k in sys.argv[2:]:
         alvo = pasta / f"{n}.jpg"
         if alvo.exists():
             continue
-        url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt + " Highly detailed Pixar 3D render.")
-               + f"?width=1080&height=1920&seed={n * 7 + len(k)}")
+        url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt if "Flat 2D" in prompt else prompt + " Highly detailed Pixar 3D render.")
+               + f"?width=1080&height=1920&seed={n * 7 + len(k) + int(__import__("os").environ.get("SEED", 0))}")
         for t in range(8):
             try:
                 dados = urllib.request.urlopen(url, timeout=180).read()

@@ -193,6 +193,10 @@ def faixa_escura(destino):
 def montar(pasta, arquivo_cfg="video.json"):
     pasta = Path(pasta).resolve()
     cfg = json.loads((pasta / arquivo_cfg).read_text(encoding="utf-8"))
+    # "max_palavras"/"max_letras": legenda mais curta (estilo 2-3 palavras por vez)
+    global MAX_PALAVRAS, MAX_LETRAS
+    MAX_PALAVRAS = cfg.get("max_palavras", MAX_PALAVRAS)
+    MAX_LETRAS = cfg.get("max_letras", MAX_LETRAS)
     if cfg.get("modelo", "classico") != "classico":
         import modelos
         return modelos.montar(pasta, cfg)
