@@ -203,12 +203,75 @@ def porta(c, x, y, k):
     linha(c, x + 150, y - 480, x + 150, y, 18, "#b0202c", k)
 
 
-def cena(spec):
+PROPS.update({
+    "bola": lambda c, t, x0, y0, x1, y1, t0=0.2, d=0.6: K.bola(c, x0 + (x1 - x0) * suave((t - t0) / d),
+                                                              y0 + (y1 - y0) * suave((t - t0) / d), 1.0 - 0.6 * suave((t - t0) / d)),
+    "onibus": lambda c, t, x, y, s=1.0, v=0: K.onibus(c, x + v * t, y, s, t),
+    "cobra": lambda c, t, x, y, s=1.0: K.cobra(c, x, y, s, t),
+    "jato": lambda c, t, x, y: K.jato(c, x, y, t),
+    "chove_pao": lambda c, t, n=24: K.chove_pao(c, t, n),
+    "bebe": lambda c, t, x, y, s=1.0: K.bebe(c, x, y, s),
+    "estatua": lambda c, t, x, y, s=1.0: K.estatua(c, x, y, s, t),
+    "ergue": lambda c, t, x, y, s=0.8: (c.save(), c.translate(0, -suave(t / 0.6) * 380), K.elefante(c, x, y, s, t), c.restore()),
+})
+
+SUB = 0.78  # segundos por subplano: ~13 mudancas visuais a cada 10 s
+
+
+def rosto(a, t):
+    """Centro e raio aproximado (com cabelo) do rosto de um ator, para os closes."""
+    tipo, x, s = a[0], a[1], a[2]
+    ex = a[5] if len(a) > 5 else {}
+    if ex.get("deitado") or (ex.get("entra") and t < ex.get("t0", 0)):
+        return None
+    p = pose(a[4], max(t - ex.get("t0", 0), 0), ex)
+    y = ex.get("y", 1800)
+    if tipo == "teo":
+        return x + p["dx"], y + p["dy"] - 470 * 1.6 * s, 150 * 1.6 * s
+    return x + p["dx"], y + p["dy"] - 535 * 1.35 * s, 118 * 1.35 * s
+
+
+def subplano(spec, t, d, idx):
+    n = max(1, round(d / SUB))
+    L = d / n
+    sh = min(int(t / L), n - 1)
+    ts = t - sh * L
+    atores = spec.get("a", [])
+    foco = spec.get("foco", 0 if atores else None)
+    ciclo = spec.get("ciclo") or (["close", "plano", "medio", "close2"] if foco is not None else ["plano", "zoom"])
+    tipo = ciclo[(sh + idx) % len(ciclo)]
+    if spec.get("abre_close") and sh == 0:
+        tipo = "close"
+    return tipo, ts, L, foco
+
+
+def razao_rosto(spec, t, d, idx):
+    tipo, ts, L, foco = subplano(spec, t, d, idx)
+    if foco is None or tipo not in ("close", "close2", "medio"):
+        return 0.0
+    r = rosto(spec["a"][foco], t)
+    if not r:
+        return 0.0
+    z = {"close": 0.42, "close2": 0.5, "medio": 0.27}[tipo] * H / (2 * r[2])
+    return min(z, 3.2) * 2 * r[2] / H
+
+
+def cena(spec, idx=0):
     def f(c, t, d, fala):
         cm = spec.get("cam", (1.0, 1.08, (540, 1000), None))
         tr = spec.get("tr")
         tremor = tr[2] if tr and tr[0] <= t <= tr[1] else 0.0
-        cam(c, t, d, cm[0], cm[1], cm[2], cm[3] if len(cm) > 3 else None, tremor)
+        tipo, ts, L, foco = subplano(spec, t, d, idx)
+        r = rosto(spec["a"][foco], t) if foco is not None and tipo in ("close", "close2", "medio") else None
+        if r:
+            z = min({"close": 0.42, "close2": 0.5, "medio": 0.27}[tipo] * H / (2 * r[2]), 3.2)
+            fx = r[0] + (40 if tipo == "close2" else 0) * (1 if idx % 2 else -1)
+            fy = r[1] + (r[2] * 0.9 if tipo == "medio" else r[2] * 0.25)
+            cam(c, ts, L, z, z * 1.05, (fx, fy), None, tremor)
+        elif tipo == "zoom":
+            cam(c, ts, L, cm[0] * 1.25, cm[1] * 1.3, cm[2], cm[3] if len(cm) > 3 else None, tremor)
+        else:
+            cam(c, ts, L, cm[0], cm[1], cm[2], cm[3] if len(cm) > 3 else None, tremor)
         K.FUNDOS[spec["f"]](c, t, **spec.get("k", {}))
         for pr in spec.get("p", []):
             PROPS[pr[0]](c, t, *pr[1:])
@@ -216,4 +279,5 @@ def cena(spec):
             desenha_ator(c, a, t, fala)
         for pr in spec.get("fr", []):
             PROPS[pr[0]](c, t, *pr[1:])
+    f.spec, f.idx = spec, idx
     return f

@@ -3,11 +3,12 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import episodios
+import importlib
+episodios = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "episodios")
 sh = Path(__file__).resolve().parent.parent
 reg = json.load(open(sh / "prompts-serie.json"))
 for k, num, nome, clima, gancho, falas in episodios.EPS:
-    d = sh / f"2026-12-14-{k}-criasse"
+    d = sh / f"{"2026-12-20" if episodios.__name__ == "episodios2" else "2026-12-14"}-{k}-criasse"
     d.mkdir(exist_ok=True)
     (d / "roteiro.txt").write_text("\n".join(f for f, _, _ in falas) + "\n", encoding="utf-8")
     n = len(falas)

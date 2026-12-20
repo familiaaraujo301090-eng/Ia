@@ -19,13 +19,14 @@ sys.path.insert(0, str(aqui))
 import editar_short as base  # noqa: E402
 import motor  # noqa: E402
 
-FPS = 30
+FPS = int(__import__("os").environ.get("FPS", 60))  # receita: 60 quadros por segundo
 pasta = Path(sys.argv[1]).resolve()
 if sys.argv[2].startswith("ep:"):
     import compor
     import episodios
-    _ep = next(e for e in episodios.EPS if e[0] == sys.argv[2][3:])
-    cenas = [compor.cena(spec) for _, spec, _ in _ep[5]]
+    import episodios2
+    _ep = next(e for e in episodios.EPS + episodios2.EPS if e[0] == sys.argv[2][3:])
+    cenas = [compor.cena(spec, i) for i, (_, spec, _) in enumerate(_ep[5])]
 else:
     cenas = importlib.import_module(sys.argv[2]).CENAS
 cfg = json.loads((pasta / "video.json").read_text(encoding="utf-8"))
@@ -34,7 +35,7 @@ voz, sr = sf.read(pasta / "narracao.wav")
 if voz.ndim > 1:
     voz = voz.mean(axis=1)
 dur_fala = len(voz) / sr
-total = dur_fala + base.FOLGA_FINAL
+total = dur_fala + 0.35  # final curto: o short recomeca emendado (loop)
 inicio = {}
 for a, b, _, p in tempos:
     inicio.setdefault(p, a)
@@ -59,6 +60,7 @@ def render(i):
                           stdin=subprocess.PIPE)
     sup = cairo.ImageSurface(cairo.FORMAT_RGB24, motor.W, motor.H)
     acab = motor.Acabamento()
+    primeiro = None
     for q in range(q0, q1):
         c = cairo.Context(sup)
         c.set_source_rgb(0, 0, 0)
@@ -67,6 +69,13 @@ def render(i):
         c.save()
         cenas[i](c, t, b - a, float(rms[min(q, nq - 1)]) if (q % 4) else 0.0)
         c.restore()
+        if i == len(cenas) - 1 and q / FPS > total - 0.35:  # loop: funde no primeiro quadro
+            if primeiro is None:
+                primeiro = cairo.ImageSurface(cairo.FORMAT_RGB24, motor.W, motor.H)
+                c0 = cairo.Context(primeiro)
+                cenas[0](c0, 0.0, ends[0] - starts[0], 0.0)
+            c.set_source_surface(primeiro, 0, 0)
+            c.paint_with_alpha(min(1.0, (q / FPS - (total - 0.35)) / 0.3))
         acab.aplicar(c, q)
         if cfg.get("barra"):  # barra de progresso
             c.rectangle(0, motor.H - 14, motor.W * q / (total * FPS), 14)
@@ -81,9 +90,10 @@ def render(i):
 
 if __name__ == "__main__":
     so = [int(x) - 1 for x in sys.argv[3:]] or range(len(cenas))
-    with Pool(4) as pool:
-        for i in pool.imap_unordered(render, so):
-            print("cena", i + 1, flush=True)
+    if not __import__("os").environ.get("SO_AUDIO"):  # SO_AUDIO=1: so remixa o som
+        with Pool(4) as pool:
+            for i in pool.imap_unordered(render, so):
+                print("cena", i + 1, flush=True)
     (pasta / "segs.txt").write_text("".join(f"file 'seg{i + 1:02d}.mp4'\n" for i in range(len(cenas))))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "segs.txt",
                     "-c", "copy", "mudo.mp4"], cwd=pasta, check=True)
@@ -95,17 +105,31 @@ if __name__ == "__main__":
         mus, _ = sf.read(pasta / "musica.wav")
         mus = mus.mean(axis=1) if mus.ndim > 1 else mus
         m = mus[:n]
-        mix[:len(m)] += m * cfg.get("volume_musica", 0.12) * 2.2
+        # receita: sem buracos de 10-16 dB entre falas -> a trilha sobe quando a voz para
+        jan = int(0.05 * sr)
+        def media(x, k):
+            cs = np.cumsum(np.concatenate([[0.0], x]))
+            out = (cs[k:] - cs[:-k]) / k
+            return np.concatenate([np.full(k // 2, out[0]), out, np.full(len(x) - len(out) - k // 2, out[-1])])
+        env = np.sqrt(media(np.pad(voz, (0, max(0, n - len(voz))))[:n] ** 2, jan))
+        env = media(env / (np.percentile(env, 90) + 1e-9), int(0.25 * sr))
+        ganho = cfg.get("volume_musica", 0.12) * 2.2 * (1 + 4.5 * (1 - np.clip(env, 0, 1)))
+        mix[:len(m)] += m * ganho[:len(m)]
     rnd = np.random.default_rng(1)
     w = int(0.35 * sr)
-    env = np.sin(np.linspace(0, math.pi, w)) ** 2
+    envw = np.sin(np.linspace(0, math.pi, w)) ** 2
     ruido = np.cumsum(rnd.standard_normal(w))
     ruido = np.diff(ruido, prepend=0) * 0.5 + ruido * 0.002
     ruido = ruido / (np.abs(ruido).max() + 1e-9)
-    for s in starts[1:]:
+    import compor
+    sub = []
+    for i, (a0, b0) in enumerate(zip(starts, ends)):
+        nn = max(1, round((b0 - a0) / compor.SUB))
+        sub += [a0 + k * (b0 - a0) / nn for k in range(1, nn)]
+    for s, vol in [(x, 0.10) for x in starts[1:]] + [(x, 0.035) for x in sub]:
         k = int(s * sr) - w // 2
         if 0 < k < n - w:
-            mix[k:k + w] += ruido * env * 0.10
+            mix[k:k + w] += ruido * envw * vol
     mix = mix / max(1.0, np.abs(mix).max() / 0.97)
     sf.write(pasta / "mix.wav", mix, sr)
     base.MAX_PALAVRAS = cfg.get("max_palavras", base.MAX_PALAVRAS)

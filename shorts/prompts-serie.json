@@ -87,5 +87,35 @@
   "nome": "e-se-voce-estivesse-no-tumulo-no-terceiro-dia",
   "clima": "piano",
   "prompts": []
+ },
+ "forca": {
+  "num": 175,
+  "nome": "e-se-voce-tivesse-a-forca-de-sansao",
+  "clima": "epica",
+  "prompts": []
+ },
+ "cajado": {
+  "num": 176,
+  "nome": "e-se-voce-tivesse-o-cajado-de-moises",
+  "clima": "pulso",
+  "prompts": []
+ },
+ "matusalem": {
+  "num": 177,
+  "nome": "e-se-voce-vivesse-969-anos",
+  "clima": "piano",
+  "prompts": []
+ },
+ "salomao": {
+  "num": 178,
+  "nome": "e-se-voce-tivesse-a-sabedoria-de-salomao",
+  "clima": "pulso",
+  "prompts": []
+ },
+ "fornalha": {
+  "num": 179,
+  "nome": "e-se-voce-fosse-jogado-na-fornalha",
+  "clima": "sombria",
+  "prompts": []
  }
 }

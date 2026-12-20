@@ -349,7 +349,7 @@ def pessoa(c, x, y, t, s=1.0, tipo="egipcio", expr="neutro", fala=0.0, be=(0.15,
         rr(c, 74, cy - 20, 30, 90, 10); pinta(c, "#141010"); c.fill()
     if barba:
         hb = {"branca": "#f1efe8", "escura": "#2a1a10", "castanha": "#5a3a22", "grisalha": "#9a948a"}[barba]
-        elipse(c, 0, cy + 70, 72, 62, hb)
+        elipse(c, 0, cy + 80, 62, 48, hb)
         elipse(c, 0, cy + 36, 40, 12, hb)
     if chapeu in ("veu", "veu_claro"):
         c.save(); c.arc(0, cy - 8, 108, math.pi * 0.95, math.pi * 2.05)
@@ -598,4 +598,103 @@ def balao(c, x, y, txt, t):
     rr(c, -210, -90, 420, 140, 60); pinta(c, "#ffffff"); c.fill()
     poli(c, [(-40, 48), (20, 48), (-60, 110)], "#ffffff")
     texto(c, txt, 0, 0, 54, "#222222", borda=False)
+    c.restore()
+
+
+# ---------------------------------------------------------------- extras da receita (5 dias)
+TIPOS["sansao"] = ("#b07a4e", "#8a5a3a", "castanho", "escura", None)
+TIPOS["hebreu"] = ("#b98050", "#6a7a5a", "escuro", None, None)
+TIPOS["salomao"] = ("#c49070", "#5a3a8a", "escuro", "escura", "coroa")
+
+
+def f_casa(c, t, hora="dia"):
+    from motor import casa_interior
+    casa_interior(c, t, noite=(hora == "noite"))
+    rr(c, 640, 420, 300, 360, 20); pinta(c, "#8fcbef" if hora != "noite" else "#1d2550"); c.fill()
+    c.set_line_width(16); rr(c, 640, 420, 300, 360, 20); pinta(c, "#3a2820"); c.stroke()
+
+
+def f_escola(c, t, hora="dia"):
+    degrade(c, 0, H, ["#e8dcc0", "#d8c8a0"]); c.paint()
+    rr(c, 120, 380, 840, 520, 16); pinta(c, "#2f5a3a"); c.fill()
+    c.set_line_width(18); rr(c, 120, 380, 840, 520, 16); pinta(c, "#8a6a3a"); c.stroke()
+    for k in range(4):
+        linha(c, 200, 480 + k * 100, 560 + (k % 2) * 200, 480 + k * 100, 6, "#ffffff", 0.6)
+    degrade(c, 1500, H, ["#a88a5a", "#8a6e42"]); c.rectangle(0, 1500, W, H - 1500); c.fill()
+
+
+def f_fornalha(c, t, hora="noite", calor=1.0):
+    degrade(c, 0, H, ["#2a0a04", "#6a1a06", "#b03a0a"]); c.paint()
+    g = cairo.RadialGradient(540, 1300, 50, 540, 1300, 1100)
+    g.add_color_stop_rgba(0, 1, 0.75, 0.2, 0.7 * calor)
+    g.add_color_stop_rgba(1, 1, 0.3, 0.05, 0)
+    c.set_source(g); c.paint()
+    for i in range(12):
+        x = 40 + i * 92
+        h_ = 500 + 260 * math.sin(t * 6 + i * 1.7) * calor
+        elipse(c, x, 1900 - h_ / 2, 70, h_ / 2, "#ff7a1a", 0.55)
+        elipse(c, x, 1900 - h_ / 4, 40, h_ / 4, "#ffd060", 0.5)
+
+
+FUNDOS.update({"casa": f_casa, "escola": f_escola, "fornalha": f_fornalha})
+
+
+def bola(c, x, y, s=1.0):
+    circ(c, x, y, 40 * s, "#ffffff")
+    for k in range(5):
+        a = k / 5 * 2 * math.pi
+        circ(c, x + math.cos(a) * 22 * s, y + math.sin(a) * 22 * s, 10 * s, "#222222")
+
+
+def onibus(c, x, y, s, t):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rr(c, -380, -330, 760, 300, 40); pinta(c, "#f0b020"); c.fill()
+    for k in range(5):
+        rr(c, -340 + k * 140, -290, 110, 100, 12); pinta(c, "#9fd0f0"); c.fill()
+        circ(c, -285 + k * 140, -250, 22, "#b07a4e")
+    for wx in (-240, 240):
+        circ(c, wx, -20, 60, "#222222"); circ(c, wx, -20, 26, "#888888")
+    c.restore()
+
+
+def cobra(c, x, y, s, t):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.set_line_width(40); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(-260, 0)
+    for k in range(1, 9):
+        c.line_to(-260 + k * 60, math.sin(t * 6 + k) * 40)
+    pinta(c, "#4a8a2a"); c.stroke()
+    circ(c, 240, math.sin(t * 6 + 8) * 40, 36, "#4a8a2a")
+    circ(c, 252, math.sin(t * 6 + 8) * 40 - 12, 7, "#111111")
+    linha(c, 270, math.sin(t * 6 + 8) * 40, 310, math.sin(t * 6 + 8) * 40 + 8, 5, "#c02020")
+    c.restore()
+
+
+def jato(c, x, y, t):
+    for k in range(40):
+        f = ((t * 1.6 + k / 40) % 1)
+        circ(c, x + math.sin(k * 2.3) * 120 * f, y - math.sin(f * math.pi) * 420 + f * 200, 16, "#8fd0ff", 0.8 * (1 - f))
+
+
+def chove_pao(c, t, n=24):
+    rnd = random.Random(7)
+    for i in range(n):
+        x = rnd.uniform(40, 1040)
+        y = (rnd.uniform(-400, H) + t * 600) % (H + 400) - 200
+        elipse(c, x, y, 46, 26, "#d9a050", rot=rnd.uniform(-0.5, 0.5))
+
+
+def bebe(c, x, y, s=1.0):
+    elipse(c, x, y, 70 * s, 46 * s, "#f0ece0")
+    circ(c, x - 50 * s, y - 10 * s, 34 * s, "#d09a6a")
+    circ(c, x - 60 * s, y - 16 * s, 4 * s, "#111111")
+
+
+def estatua(c, x, y, s, t):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rr(c, -140, -120, 280, 120, 10); pinta(c, "#b08a2a"); c.fill()
+    poli(c, [(-110, -120), (110, -120), (80, -900), (-80, -900)], "#e0b030")
+    circ(c, 0, -1000, 110, "#e8c040")
+    poli(c, [(-90, -1080), (90, -1080), (0, -1200)], "#e8c040")
+    raios(c, 0, -1000, 10, "#fff0a0", 0.05, t)
     c.restore()

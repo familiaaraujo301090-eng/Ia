@@ -1,0 +1,38 @@
+{
+ "titulo": "",
+ "gancho": "E SE VOCÊ VIVESSE|[969 ANOS]?",
+ "gancho_dur": 2.6,
+ "fade_in": 0,
+ "barra": true,
+ "whoosh": true,
+ "max_palavras": 3,
+ "max_letras": 16,
+ "rotulo_so_na_cena": true,
+ "idade_tam": 78,
+ "narracao": "narracao.wav",
+ "tempos": "tempos.json",
+ "imagens": [],
+ "cenas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "musica": "musica.wav",
+ "volume_musica": 0.12,
+ "idades": {
+  "2": "100 ANOS",
+  "3": "187 ANOS",
+  "4": "243 ANOS",
+  "5": "369 ANOS",
+  "8": "969 ANOS"
+ }
+}
