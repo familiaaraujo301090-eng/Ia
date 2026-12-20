@@ -52,3 +52,7 @@ shorts/*/segs.txt
 # video3d (Remotion)
 shorts/video3d/node_modules/
 shorts/video3d/out/
+
+# desenho3d (skill desenho-animado)
+shorts/desenho3d/node_modules/
+shorts/desenho3d/out/
