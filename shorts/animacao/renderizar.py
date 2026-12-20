@@ -79,7 +79,8 @@ def render(i):
                 cenas[0](c0, 0.0, ends[0] - starts[0], 0.0)
             c.set_source_surface(primeiro, 0, 0)
             c.paint_with_alpha(min(1.0, (q / FPS - (total - 0.35)) / 0.3))
-        acab.aplicar(c, q, quente=cfg.get("estilo") != "bloco", vinheta=0.25 if cfg.get("estilo") == "bloco" else 0.55)
+        if cfg.get("estilo") != "historia":
+            acab.aplicar(c, q, quente=cfg.get("estilo") != "bloco", vinheta=0.25 if cfg.get("estilo") == "bloco" else 0.55)
         if cfg.get("barra"):  # barra de progresso
             c.rectangle(0, motor.H - 14, motor.W * q / (total * FPS), 14)
             c.set_source_rgba(1, 0.85, 0.29, 0.95)
@@ -135,10 +136,30 @@ if __name__ == "__main__":
     for i, (a0, b0) in enumerate(zip(starts, ends)):
         nn = max(1, round((b0 - a0) / compor.SUB))
         sub += [a0 + k * (b0 - a0) / nn for k in range(1, nn)]
-    for s, vol in [(x, 0.10) for x in starts[1:]] + [(x, 0.035) for x in sub]:
+    for s, vol in ([(x, 0.10) for x in starts[1:]] + [(x, 0.035) for x in sub]) if cfg.get("whoosh", True) else []:
         k = int(s * sr) - w // 2
         if 0 < k < n - w:
             mix[k:k + w] += ruido * envw * vol
+    # efeitos sonoros pedidos no video.json: [segundo, tipo, volume]
+    def efeito(tipo):
+        tt = np.arange(int(sr * {"toque": 1.2, "batida": 0.35, "estrondo": 2.2, "papel": 0.5, "tique": 0.12}.get(tipo, 0.5))) / sr
+        rng = np.random.default_rng(len(tipo))
+        if tipo == "toque":
+            on = ((tt % 0.6) < 0.4).astype(float)
+            return (np.sin(2 * np.pi * 440 * tt) + np.sin(2 * np.pi * 480 * tt)) * 0.5 * on
+        if tipo == "batida":
+            return np.sin(2 * np.pi * 95 * tt) * np.exp(-tt * 28) + rng.standard_normal(len(tt)) * np.exp(-tt * 60) * 0.4
+        if tipo == "estrondo":
+            r = np.cumsum(rng.standard_normal(len(tt))); r = r / (np.abs(r).max() + 1e-9)
+            return (r * 0.8 + np.sin(2 * np.pi * 45 * tt) * 0.8) * np.exp(-tt * 1.6)
+        if tipo == "papel":
+            return rng.standard_normal(len(tt)) * 0.3 * np.exp(-((tt - 0.2) ** 2) / 0.01)
+        return np.sin(2 * np.pi * 2000 * tt) * np.exp(-tt * 60)
+    for seg, tipo, vol in cfg.get("sfx", []):
+        e = efeito(tipo) * vol
+        k = int(seg * sr)
+        if 0 <= k < n:
+            mix[k:k + len(e)] += e[:n - k]
     mix = mix / max(1.0, np.abs(mix).max() / 0.97)
     sf.write(pasta / "mix.wav", mix, sr)
     if __import__("os").environ.get("REMIX"):  # REMIX=1: troca so o audio do final.mp4 (video intacto)
@@ -149,6 +170,8 @@ if __name__ == "__main__":
         print("REMIX", pasta / "final.mp4")
         sys.exit(0)
     base.MAX_PALAVRAS = cfg.get("max_palavras", base.MAX_PALAVRAS)
+    base.LEG_TAM = cfg.get("legenda_tam", base.LEG_TAM)
+    base.LEG_MV = cfg.get("legenda_mv", base.LEG_MV)
     base.MAX_LETRAS = cfg.get("max_letras", base.MAX_LETRAS)
     roteiro = (pasta / "roteiro.txt").read_text(encoding="utf-8")
     base.escrever_legendas(pasta / "legendas.ass", roteiro, "", dur_fala, total, tempos)

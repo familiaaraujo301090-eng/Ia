@@ -59,6 +59,7 @@ FRACAS = {"a", "o", "as", "os", "um", "uma", "de", "do", "da", "dos", "das", "em
           "te", "me", "se", "lhe", "nos", "vos"}
 FONTES = Path(__file__).parent / "fontes"
 FONTE_LEGENDA, FONTE_TITULO = "Inter ExtraBold", "Cinzel"
+LEG_TAM, LEG_MV = 92, 600  # tamanho e altura (margem de baixo) da legenda
 
 
 def duracao_audio(caminho):
@@ -158,8 +159,8 @@ def escrever_legendas(destino, roteiro, titulo, duracao_fala, duracao_total, tem
         "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         # Cores ASS sao &HAABBGGRR. Legenda branca com contorno escuro; titulo dourado
         # na fonte classica da marca.
-        f"Style: Legenda,{FONTE_LEGENDA},92,&H00FFFFFF,&H00FFFFFF,&H00141414,&H80000000,"
-        "0,0,0,0,100,100,0,0,1,7,4,2,90,90,600,1",
+        f"Style: Legenda,{FONTE_LEGENDA},{LEG_TAM},&H00FFFFFF,&H00FFFFFF,&H00141414,&H80000000,"
+        f"0,0,0,0,100,100,0,0,1,7,4,2,90,90,{LEG_MV},1",
         f"Style: Titulo,{FONTE_TITULO},66,&H004CC8F5,&H004CC8F5,&H00101010,&H96000000,"
         "1,0,0,0,100,100,2,0,1,4,3,8,90,90,190,1",
         "",
