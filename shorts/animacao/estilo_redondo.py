@@ -45,6 +45,26 @@ def brilho(c, x, y, r, rgb=(1, 0.82, 0.55), a=0.5):
     c.paint()
 
 
+def sombrear(c, caminho, cx, cy, r, luz=(-0.6, -0.8), rim=(1.0, 0.8, 0.55)):
+    """Volume: brilho do lado da luz, sombra do lado oposto e luz de recorte (rim) na borda."""
+    c.save()
+    caminho()
+    c.clip()
+    g = cairo.RadialGradient(cx + luz[0] * r * 0.5, cy + luz[1] * r * 0.5, r * 0.1, cx, cy, r * 1.25)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0.22)
+    g.add_color_stop_rgba(0.55, 1, 1, 1, 0.0)
+    g.add_color_stop_rgba(0.85, 0, 0, 0.05, 0.18)
+    g.add_color_stop_rgba(1, 0, 0, 0.05, 0.42)
+    c.set_source(g)
+    c.paint()
+    g = cairo.LinearGradient(cx + r * 0.6, 0, cx + r, 0)
+    g.add_color_stop_rgba(0, *rim, 0)
+    g.add_color_stop_rgba(1, *rim, 0.35)
+    c.set_source(g)
+    c.paint()
+    c.restore()
+
+
 # ---------------------------------------------------------------- personagens
 LOOK = {
     "voce": dict(pele="#f2c79a", cabelo="#3a2618", roupa="#3f62ad", botao="#26407a", coque=False, chapeu=False),
@@ -109,7 +129,27 @@ def lagrima(c, x, y, t):
     pinta(c, "#8fd0ff", 0.9 * (1 - k)); c.fill()
 
 
-def boneco(c, x, y, s, t, quem="voce", expr="neutro", olhar=0.0, fala=0.0, braco=None, resp=True):
+RIM = (1.0, 0.8, 0.55)
+
+
+def boneco(c, x, y, s, t, quem="voce", expr="neutro", olhar=0.0, fala=0.0, braco=None, resp=True, tom=None, chao=True):
+    """tom: (r, g, b) multiplicado no boneco para casar com a luz do cenario 3D. chao: sombra de contato."""
+    if chao:
+        g = cairo.RadialGradient(x, y, 5, x, y, 190 * s)
+        g.add_color_stop_rgba(0, 0, 0, 0, 0.55)
+        g.add_color_stop_rgba(1, 0, 0, 0, 0)
+        c.save(); c.translate(x, y); c.scale(1, 0.2); c.translate(-x, -y)
+        c.set_source(g); c.arc(x, y, 190 * s, 0, 7); c.fill(); c.restore()
+    if tom:
+        c.push_group()
+    _boneco(c, x, y, s, t, quem, expr, olhar, fala, braco, resp)
+    if tom:
+        pat = c.pop_group()
+        c.set_source(pat); c.paint()
+        c.save(); c.set_operator(cairo.OPERATOR_MULTIPLY); c.set_source_rgba(*tom, 1); c.mask(pat); c.restore()
+
+
+def _boneco(c, x, y, s, t, quem, expr, olhar, fala, braco, resp):
     L = LOOK[quem]
     c.save()
     c.translate(x, y)
@@ -121,6 +161,7 @@ def boneco(c, x, y, s, t, quem="voce", expr="neutro", olhar=0.0, fala=0.0, braco
         rr(c, sx * 40 - 22, -110, 44, 110, 20); fp(c, "#2a2a34")
     # corpo de pilula
     rr(c, -115, -430, 230, 340, 100); fp(c, L["roupa"])
+    sombrear(c, lambda: rr(c, -115, -430, 230, 340, 100), 0, -260, 200, rim=RIM)
     if quem == "chapeu":
         c.move_to(-40, -430); c.line_to(0, -330); c.line_to(40, -430); c.close_path(); pinta(c, "#f2f2f2"); c.fill()
         c.move_to(0, -400); c.line_to(-14, -330); c.line_to(0, -250); c.line_to(14, -330); c.close_path(); pinta(c, TINTA); c.fill()
@@ -137,6 +178,7 @@ def boneco(c, x, y, s, t, quem="voce", expr="neutro", olhar=0.0, fala=0.0, braco
     if L["coque"]:
         c.arc(0, -720, 52, 0, 7); fp(c, L["cabelo"])
     c.arc(0, -560, 150, 0, 7); fp(c, L["pele"])
+    sombrear(c, lambda: c.arc(0, -560, 150, 0, 7), 0, -560, 150, rim=RIM)
     if quem == "chapeu":  # rosto na sombra do chapeu
         c.save(); c.arc(0, -560, 146, 0, 7); c.clip()
         grad(c, 0, -710, 0, -480, ["#000000", "#000000", "#00000000"])
