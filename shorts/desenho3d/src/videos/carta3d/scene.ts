@@ -331,7 +331,7 @@ export class CartaWorld {
         lean: choque ? 0.12 * gest(T.amanha, 0.3) : 0, hop: choque && t < T.amanha + 0.3 ? Math.sin(((t - T.amanha + 0.05) / 0.35) * Math.PI) * 0.06 : 0,
         tilt: t > T.letra && t < T.lembra ? 0.12 : coca * Math.sin(t * 6) * 0.08, nod: emo ? 0.08 : 0 });
       E.root.updateMatrixWorld(true);
-      if (s.id === 9 && t < T.voltou + 1.0) {
+      if (s.id === 9 && t < T.voltou + 1.85) {
         // a carta reaparece na mesa com um brilho, depois ele pega
         this.carta.position.set(0.3, 0.85 + (1 - clamp01((t - T.voltou) / 0.8)) * 0.4, -2.1); this.carta.rotation.set(-Math.PI / 2, 0, 0.2);
         E.pose({ t, face: "shock", blink: blink(1), fwdR: 0.3, fwdL: 0.3 });
@@ -404,8 +404,8 @@ const KEYS: Record<number, Key[]> = {
   2: [
     { t: 8.6, pos: [1.6, 1.7, -0.7], look: [0.4, 1.45, -2.95], fov: 36 },
     { t: 11.0, pos: [1.4, 1.65, -0.9], look: [0.4, 1.45, -2.95], fov: 32 },
-    { t: 11.1, pos: [0.35, 1.72, -1.25], look: [0.3, 1.65, -2.55], fov: 26 },
-    { t: 15.6, pos: [0.33, 1.72, -1.4], look: [0.3, 1.65, -2.55], fov: 22 },
+    { t: 11.1, pos: [0.95, 1.45, -1.3], look: [0.75, 1.35, -2.5], fov: 34 },
+    { t: 15.6, pos: [0.92, 1.45, -1.5], look: [0.75, 1.35, -2.5], fov: 28 },
   ],
   3: [
     { t: 15.6, pos: [1.3, 1.5, -0.6], look: [0.4, 1.35, -2.95], fov: 38 },
@@ -444,8 +444,8 @@ const KEYS: Record<number, Key[]> = {
     { t: 50.8, pos: [PX - 0.8, 2.2, 5.8], look: [PX - 3, 1.0, -7.2], fov: 33 },
   ],
   9: [
-    { t: 50.8, pos: [0.35, 2.0, -1.2], look: [0.3, 0.9, -2.1], fov: 34 },
-    { t: 52.5, pos: [0.35, 1.9, -1.35], look: [0.3, 0.95, -2.1], fov: 30 },
+    { t: 50.8, pos: [0.32, 1.55, -1.25], look: [0.3, 0.86, -2.1], fov: 44 },
+    { t: 52.5, pos: [0.32, 1.45, -1.4], look: [0.3, 0.86, -2.1], fov: 38 },
     { t: 52.6, pos: [0.55, 1.6, -0.9], look: [0.4, 1.5, -2.95], fov: 30 },
     { t: 56.1, pos: [0.5, 1.58, -1.15], look: [0.4, 1.52, -2.95], fov: 26 },
     { t: 56.2, pos: [1.4, 1.5, -1.0], look: [0.4, 1.5, -2.95], fov: 30, roll: -0.04 },
