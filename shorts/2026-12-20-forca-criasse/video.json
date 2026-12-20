@@ -26,17 +26,24 @@
   11,
   12,
   13,
-  14
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
  ],
  "musica": "musica.wav",
  "volume_musica": 0.12,
+ "estilo": "bloco",
  "idades": {
-  "2": "DIA 1",
-  "3": "DIA 2",
-  "4": "DIA 3",
-  "5": "DIA 4",
-  "6": "DIA 5",
-  "8": "SANSÃO"
- },
- "estilo": "bloco"
+  "2": "5 DIAS",
+  "3": "DIA 1",
+  "4": "DIA 2",
+  "5": "DIA 3",
+  "7": "DIA 4",
+  "8": "DIA 5",
+  "12": "SANSÃO"
+ }
 }

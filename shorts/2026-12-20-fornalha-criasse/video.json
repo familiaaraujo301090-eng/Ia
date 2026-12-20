@@ -25,12 +25,19 @@
   10,
   11,
   12,
-  13
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
  ],
  "musica": "musica.wav",
  "volume_musica": 0.12,
+ "estilo": "bloco",
  "idades": {
-  "2": "27 METROS",
-  "5": "7× MAIS"
+  "3": "BABILÔNIA",
+  "8": "7× MAIS"
  }
 }

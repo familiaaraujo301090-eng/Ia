@@ -16,8 +16,11 @@ for k, num, nome, clima, gancho, falas in episodios.EPS:
            "max_palavras": 3, "max_letras": 16, "rotulo_so_na_cena": True, "idade_tam": 78,
            "narracao": "narracao.wav", "tempos": "tempos.json", "imagens": [], "cenas": list(range(1, n + 1)),
            "musica": "musica.wav", "volume_musica": 0.12,
+           **({"estilo": "bloco"} if episodios.__name__ == "episodios2" else {}),
            "idades": {str(i + 1): r for i, (_, _, r) in enumerate(falas) if r}}
     (d / "video.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+    if hasattr(episodios, "roteiro_com_colchetes"):
+        (d / "roteiro-cenas.txt").write_text(episodios.roteiro_com_colchetes((k, num, nome, clima, gancho, falas)) + "\n", encoding="utf-8")
     reg[k] = {"num": num, "nome": nome, "clima": clima, "prompts": []}
 json.dump(reg, open(sh / "prompts-serie.json", "w"), ensure_ascii=False, indent=1)
 print(" ".join(e[0] for e in episodios.EPS))

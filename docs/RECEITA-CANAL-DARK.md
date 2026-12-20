@@ -12,7 +12,20 @@ Resumo do vídeo que o usuário mandou em 20/12 e de como cada ponto virou regra
 - **Copiar a estrutura, nunca o vídeo**: histórias, piadas e personagens são nossos (o Téo, com histórias bíblicas).
 - Duração-alvo: 45 a 55 s.
 
+## 1b. Regras de roteiro do usuário (20/12) — obrigatórias
+1. **Segundo zero = afirmação absurda ou quebra de expectativa**, sem nenhuma saudação
+   (ex.: "Você acabou de arrancar a porta de casa com um dedo."). O "E SE…?" fica escrito na tela.
+2. **Frases curtas**, cada ideia ligada à anterior por **"mas"**, **"porém"** ou **"por isso"**.
+3. **Cenas de no máximo 3 segundos.** Cada cena traz o visual entre colchetes:
+   `[close no Téo assustado, porta arrancada atrás] Você acabou de arrancar a porta…`
+   (campo `v` em `episodios2.py`; o arquivo `roteiro-cenas.txt` de cada pasta sai nesse formato).
+4. **Loop**: a última frase emenda direto na primeira ("Agora imagina que hoje de manhã…" →
+   "Você acabou de arrancar a porta…"), e o último quadro funde no primeiro.
+
 ## 2. Animação (por código, sem gerar imagem)
+- **Estilo aprovado (20/12)**: bonecos de blocos com contorno grosso, olhos enormes, cores chapadas
+  (`estilo_bloco.py`) sobre **fundo realista pintado** com luz, névoa e desfoque (`cenarios_real.py`).
+  Closes de reação com fundo colorido de raios. Ative com `"estilo": "bloco"` no video.json.
 - Personagens em peças articuladas, cenários vetoriais, 60 quadros por segundo (`renderizar.py`, `FPS=60`).
 - **Rosto grande**: closes automáticos no personagem principal de cada cena (`compor.subplano`). O rosto ocupa cerca de 40% da altura já no primeiro quadro (`abre_close=True` na cena 1).
 - **Ritmo**: um subplano a cada 0,78 s, alternando close, plano aberto, plano médio e close mais fechado, com "soco" de zoom a cada troca. A meta é 13 ou mais mudanças a cada 10 s.
