@@ -1,0 +1,7 @@
+{
+ "estilo": "historia",
+ "narracao": "narracao.wav",
+ "tempos": "tempos.json",
+ "musica": "musica.wav",
+ "sfx": [[7.0, "tique", 0.5], [26.14, "tique", 0.6], [27.8, "batida", 0.5], [41.9, "batida", 0.7], [46.56, "papel", 0.6], [52.12, "tique", 0.5]]
+}
