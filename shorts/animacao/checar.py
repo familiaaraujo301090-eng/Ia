@@ -37,6 +37,7 @@ for i in range(15, len(db) - 5):
 rosto_txt = ""
 if len(sys.argv) > 2 and sys.argv[2].startswith("ep:"):
     import compor
+    compor.ESTILO = json.loads((pasta / "video.json").read_text(encoding="utf-8")).get("estilo", "vetor")
     import episodios
     import episodios2
     ep = next(e for e in episodios.EPS + episodios2.EPS if e[0] == sys.argv[2][3:])

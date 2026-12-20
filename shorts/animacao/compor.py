@@ -3,6 +3,11 @@ import math
 import random
 
 import cenarios as K
+import cenarios_bloco as CB
+import estilo_bloco as B
+
+ESTILO = "vetor"  # "bloco": cartoon de blocos com contorno grosso (estilo dos canais dark)
+KB = {"teo": 1.25}  # escala dos personagens no estilo bloco
 from motor import H, W, circ, elipse, linha, mosca, peixe, pinta, rr, sapo, suave, teo
 
 
@@ -71,7 +76,14 @@ def desenha_ator(c, a, t, fala):
     if ex.get("deitado"):
         c.save(); c.translate(x, y); c.rotate(-math.pi / 2 * (1 - suave((t - ex.get("levanta", 99)) / 0.8)))
         x, y = 0, 0
-    if tipo == "teo":
+    if ESTILO == "bloco":
+        k = KB.get(tipo, 1.12)
+        hx, hy = B.personagem(c, x + p["dx"], y + p["dy"], s * k, t, tipo, expr, f, p["be"], p["bd"],
+                              ex.get("olhar", 0.0), ex.get("sem", 1), pernas=p["pernas"], sentado=p["sentado"])
+        obj = ex.get("segura") or ("cajado" if tipo in ("moises", "noe") else None)
+        if obj:
+            c.save(); c.translate(hx, hy); c.scale(s * k * 1.4, s * k * 1.4); K.objeto(c, obj, (0, 0), t); c.restore()
+    elif tipo == "teo":
         teo(c, x + p["dx"], y + p["dy"], s * 1.6, t, expr=expr, fala=f, be=p["be"], bd=p["bd"],
             olhar=ex.get("olhar", 0.0), sentado=p["sentado"], pernas=p["pernas"], semente=ex.get("sem", 1))
         if ex.get("segura"):
@@ -215,6 +227,18 @@ PROPS.update({
     "ergue": lambda c, t, x, y, s=0.8: (c.save(), c.translate(0, -suave(t / 0.6) * 380), K.elefante(c, x, y, s, t), c.restore()),
 })
 
+
+
+_V = dict(PROPS)
+PROPS.update({
+    "arca": lambda c, t, x, y, s: (CB.arca if ESTILO == "bloco" else K.arca)(c, x, y, s, t),
+    "barco": lambda c, t, x, y, s, b=0.05: (CB.barco if ESTILO == "bloco" else K.barco)(c, x, y, s, t, b),
+    "agua_abre": lambda c, t, k0=0, k1=1: (CB.agua_abre if ESTILO == "bloco" else agua_abre)(c, t, k0 + (k1 - k0) * suave(t / 2.5)),
+    "multidao": lambda c, t, n=8, y=1350, s=0.4, tipos=("egipcio", "hebreia", "trabalhador"), anda=0:
+        (CB.multidao if ESTILO == "bloco" else multidao)(c, t, n, y, s, tipos, anda=anda),
+})
+
+
 SUB = 0.78  # segundos por subplano: ~13 mudancas visuais a cada 10 s
 
 
@@ -226,6 +250,9 @@ def rosto(a, t):
         return None
     p = pose(a[4], max(t - ex.get("t0", 0), 0), ex)
     y = ex.get("y", 1800)
+    if ESTILO == "bloco":
+        k = KB.get(tipo, 1.12) * s
+        return x + p["dx"], y + p["dy"] - 625 * k, 205 * k
     if tipo == "teo":
         return x + p["dx"], y + p["dy"] - 470 * 1.6 * s, 150 * 1.6 * s
     return x + p["dx"], y + p["dy"] - 535 * 1.35 * s, 118 * 1.35 * s
@@ -272,7 +299,14 @@ def cena(spec, idx=0):
             cam(c, ts, L, cm[0] * 1.25, cm[1] * 1.3, cm[2], cm[3] if len(cm) > 3 else None, tremor)
         else:
             cam(c, ts, L, cm[0], cm[1], cm[2], cm[3] if len(cm) > 3 else None, tremor)
-        K.FUNDOS[spec["f"]](c, t, **spec.get("k", {}))
+        if ESTILO == "bloco" and r and tipo in ("close", "close2") and not spec.get("sem_cartao"):
+            B.fundo_cartao(c, t, idx)  # close de reacao: fundo vivo com raios, so o personagem em foco
+            desenha_ator(c, spec["a"][foco], t, fala)
+            for pr in spec.get("fr", []):
+                if pr[0] in ("texto", "balao"):
+                    PROPS[pr[0]](c, t, *pr[1:])
+            return
+        (CB.FUNDOS if ESTILO == "bloco" else K.FUNDOS)[spec["f"]](c, t, **spec.get("k", {}))
         for pr in spec.get("p", []):
             PROPS[pr[0]](c, t, *pr[1:])
         for a in spec.get("a", []):

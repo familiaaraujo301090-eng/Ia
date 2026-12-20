@@ -368,13 +368,13 @@ class Acabamento:
                 cc.fill()
             self.graos.append(s)
 
-    def aplicar(self, c, quadro, quente=True):
+    def aplicar(self, c, quadro, quente=True, vinheta=0.55):
         if quente:
             c.set_source_rgba(1.0, 0.82, 0.55, 0.07)
             c.paint()
         v = cairo.RadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250)
         v.add_color_stop_rgba(0, 0, 0, 0, 0)
-        v.add_color_stop_rgba(1, 0, 0, 0, 0.55)
+        v.add_color_stop_rgba(1, 0, 0, 0, vinheta)
         c.set_source(v)
         c.paint()
         c.save(); c.scale(2, 2)

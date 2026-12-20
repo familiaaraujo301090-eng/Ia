@@ -30,6 +30,9 @@ if sys.argv[2].startswith("ep:"):
 else:
     cenas = importlib.import_module(sys.argv[2]).CENAS
 cfg = json.loads((pasta / "video.json").read_text(encoding="utf-8"))
+if cfg.get("estilo"):
+    import compor as _c
+    _c.ESTILO = cfg["estilo"]
 tempos = json.loads((pasta / "tempos.json").read_text(encoding="utf-8"))
 voz, sr = sf.read(pasta / "narracao.wav")
 if voz.ndim > 1:
@@ -76,7 +79,7 @@ def render(i):
                 cenas[0](c0, 0.0, ends[0] - starts[0], 0.0)
             c.set_source_surface(primeiro, 0, 0)
             c.paint_with_alpha(min(1.0, (q / FPS - (total - 0.35)) / 0.3))
-        acab.aplicar(c, q)
+        acab.aplicar(c, q, quente=cfg.get("estilo") != "bloco", vinheta=0.25 if cfg.get("estilo") == "bloco" else 0.55)
         if cfg.get("barra"):  # barra de progresso
             c.rectangle(0, motor.H - 14, motor.W * q / (total * FPS), 14)
             c.set_source_rgba(1, 0.85, 0.29, 0.95)
