@@ -93,13 +93,14 @@ def render(i):
 
 if __name__ == "__main__":
     so = [int(x) - 1 for x in sys.argv[3:]] or range(len(cenas))
-    if not __import__("os").environ.get("SO_AUDIO"):  # SO_AUDIO=1: so remixa o som
+    if not (__import__("os").environ.get("SO_AUDIO") or __import__("os").environ.get("REMIX")):  # SO_AUDIO=1: so remixa o som
         with Pool(4) as pool:
             for i in pool.imap_unordered(render, so):
                 print("cena", i + 1, flush=True)
     (pasta / "segs.txt").write_text("".join(f"file 'seg{i + 1:02d}.mp4'\n" for i in range(len(cenas))))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "segs.txt",
-                    "-c", "copy", "mudo.mp4"], cwd=pasta, check=True)
+    if not __import__("os").environ.get("REMIX"):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "segs.txt",
+                        "-c", "copy", "mudo.mp4"], cwd=pasta, check=True)
     # audio: voz + trilha + whoosh em cada corte
     n = int(total * sr)
     mix = np.zeros(n)
@@ -116,7 +117,12 @@ if __name__ == "__main__":
             return np.concatenate([np.full(k // 2, out[0]), out, np.full(len(x) - len(out) - k // 2, out[-1])])
         env = np.sqrt(media(np.pad(voz, (0, max(0, n - len(voz))))[:n] ** 2, jan))
         env = media(env / (np.percentile(env, 90) + 1e-9), int(0.25 * sr))
-        ganho = cfg.get("volume_musica", 0.12) * 2.2 * (1 + 4.5 * (1 - np.clip(env, 0, 1)))
+        # trilha nivelada: compressor lento + volume fixo, para nao ter trechos quietos
+        me = np.sqrt(media(np.pad(m, (0, max(0, n - len(m))))[:n] ** 2, int(0.4 * sr)))[:len(m)]
+        ref = np.percentile(me, 60) + 1e-9
+        m = m / np.maximum(me, ref * 0.5) * ref
+        m = m * 10 ** ((-19 - 20 * np.log10(np.sqrt(np.mean(m ** 2)) + 1e-9)) / 20)
+        ganho = cfg.get("volume_musica", 0.12) * 2.2 * (1 + 6 * (1 - np.clip(env, 0, 1)))
         mix[:len(m)] += m * ganho[:len(m)]
     rnd = np.random.default_rng(1)
     w = int(0.35 * sr)
@@ -135,6 +141,13 @@ if __name__ == "__main__":
             mix[k:k + w] += ruido * envw * vol
     mix = mix / max(1.0, np.abs(mix).max() / 0.97)
     sf.write(pasta / "mix.wav", mix, sr)
+    if __import__("os").environ.get("REMIX"):  # REMIX=1: troca so o audio do final.mp4 (video intacto)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "final.mp4", "-i", "mix.wav", "-map", "0:v",
+                        "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "final_remix.mp4"],
+                       cwd=pasta, check=True)
+        (pasta / "final_remix.mp4").replace(pasta / "final.mp4")
+        print("REMIX", pasta / "final.mp4")
+        sys.exit(0)
     base.MAX_PALAVRAS = cfg.get("max_palavras", base.MAX_PALAVRAS)
     base.MAX_LETRAS = cfg.get("max_letras", base.MAX_LETRAS)
     roteiro = (pasta / "roteiro.txt").read_text(encoding="utf-8")
