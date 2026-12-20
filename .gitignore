@@ -42,3 +42,9 @@ animacao3d/saida/*/quadros/
 animacao3d/saida/*/tmp/
 animacao3d/saida/*/*.blend
 animacao3d/saida/*/*.blend1
+
+# pedacos temporarios da renderizacao
+shorts/*/seg*.mp4
+shorts/*/mudo.mp4
+shorts/*/mix.wav
+shorts/*/segs.txt
