@@ -4,10 +4,12 @@ import random
 
 import cenarios as K
 import cenarios_bloco as CB
+import cenarios_real as CR
 import estilo_bloco as B
 
 ESTILO = "vetor"  # "bloco": cartoon de blocos com contorno grosso (estilo dos canais dark)
-KB = {"teo": 1.25}  # escala dos personagens no estilo bloco
+KB = {"teo": 1.25}
+FUNDO = "real"  # no estilo bloco: "real" (pintura com profundidade) ou "chapado"  # escala dos personagens no estilo bloco
 from motor import H, W, circ, elipse, linha, mosca, peixe, pinta, rr, sapo, suave, teo
 
 
@@ -306,7 +308,7 @@ def cena(spec, idx=0):
                 if pr[0] in ("texto", "balao"):
                     PROPS[pr[0]](c, t, *pr[1:])
             return
-        (CB.FUNDOS if ESTILO == "bloco" else K.FUNDOS)[spec["f"]](c, t, **spec.get("k", {}))
+        (CR.FUNDOS if ESTILO == "bloco" and FUNDO == "real" else CB.FUNDOS if ESTILO == "bloco" else K.FUNDOS)[spec["f"]](c, t, **spec.get("k", {}))
         for pr in spec.get("p", []):
             PROPS[pr[0]](c, t, *pr[1:])
         for a in spec.get("a", []):
