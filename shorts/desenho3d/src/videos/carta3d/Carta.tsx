@@ -2,7 +2,7 @@
 // Mesma cadeia de acabamento da Torre de Pisa: contorno -> lente (pré + principal) -> [bloom, tone map NEUTRAL, cor].
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, getInputProps, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
@@ -63,17 +63,19 @@ const Inner: React.FC = () => {
 
 export const CartaShort: React.FC = () => {
   const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const k = height / 1920;
   const flash = FLASHES.reduce((a, F) => (f >= F && f < F + 4 ? [1, 0.7, 0.4, 0.15][f - F] : a), 0);
   return (
     <AbsoluteFill style={{ background: "#bcd6f0" }}>
-      <ThreeCanvas width={1080} height={1920} shadows gl={{ alpha: false, antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+      <ThreeCanvas width={width} height={height} shadows gl={{ alpha: false, antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
         camera={{ fov: 40, near: 0.15, far: 1500 }}>
         <Inner />
       </ThreeCanvas>
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
-      <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1230 }}>
-        <div style={{ fontFamily: "Arial Black, Helvetica, Arial, sans-serif", fontWeight: 900, fontSize: 84, color: "#ffffff", textAlign: "center",
-          WebkitTextStroke: "12px #111111", paintOrder: "stroke fill", lineHeight: 1.05, maxWidth: 940 }}>{legendaAt(f / 30)}</div>
+      <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1230 * k }}>
+        <div style={{ fontFamily: "Arial Black, Helvetica, Arial, sans-serif", fontWeight: 900, fontSize: 84 * k, color: "#ffffff", textAlign: "center",
+          WebkitTextStroke: `${12 * k}px #111111`, paintOrder: "stroke fill", lineHeight: 1.05, maxWidth: 940 * k }}>{legendaAt(f / 30)}</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );

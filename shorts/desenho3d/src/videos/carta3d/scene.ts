@@ -240,8 +240,8 @@ export class CartaWorld {
       R.add(mesh(box(5.4, h, 4), toonTex(fachadaTex(cores[i % 6], "#ffd98a", i + 1)), V(PX - 30 + i * 5.6, h / 2, -17), { cast: true }));
     }
     for (let i = 0; i < 6; i++) { // árvores na calçada
-      R.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 2, 8), toon("#6b4a32"), V(PX - 26 + i * 11, 1, -14.2), { cast: true }));
-      R.add(mesh(new THREE.SphereGeometry(1.2, 16, 12), toon("#4f9a3c"), V(PX - 26 + i * 11, 2.6, -14.2), { cast: true }));
+      R.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 2, 8), toon("#6b4a32"), V(PX - 31.5 + i * 11, 1, -14.2), { cast: true }));
+      R.add(mesh(new THREE.SphereGeometry(1.2, 16, 12), toon("#4f9a3c"), V(PX - 31.5 + i * 11, 2.6, -14.2), { cast: true }));
     }
     this.ponto = pontoOnibus(); this.ponto.position.set(PX + 4, 0.18, -11.4); R.add(this.ponto);
     this.carro = carroPreto(); this.carro.position.set(PX - 3, 0, -7.2); R.add(this.carro);
@@ -337,7 +337,7 @@ export class CartaWorld {
         E.pose({ t, face: "shock", blink: blink(1), fwdR: 0.3, fwdL: 0.3 });
       } else {
         const mao = E.hold.getWorldPosition(V(0, 0, 0));
-        this.carta.position.set(mao.x - 0.12, mao.y + 0.18, mao.z + 0.1); this.carta.rotation.set(-0.1, 0, 0.06);
+        this.carta.position.set(mao.x + 0.22, mao.y + 0.12, mao.z + 0.12); this.carta.rotation.set(-0.1, 0, 0.06);
       }
     } else if (s.id === 3) {
       // ri, amassa e joga a bolinha no lixo
@@ -409,7 +409,7 @@ const KEYS: Record<number, Key[]> = {
   ],
   3: [
     { t: 15.6, pos: [1.3, 1.5, -0.6], look: [0.4, 1.35, -2.95], fov: 38 },
-    { t: 19.2, pos: [1.2, 1.9, 0.6], look: [-0.6, 0.8, -2.2], fov: 46 },
+    { t: 19.2, pos: [1.3, 1.7, -0.3], look: [-0.3, 1.05, -2.6], fov: 50 },
   ],
   4: [
     { t: 19.2, pos: [3.9, 2.45, -3.4], look: [4.4, 2.6, -4.85], fov: 30 },

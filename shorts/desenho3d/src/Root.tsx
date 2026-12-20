@@ -12,6 +12,7 @@ export const Root: React.FC = () => (
     <Composition id="Dumont3D" component={DumontShort} durationInFrames={DUMONT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Carta3D" component={CartaShort} durationInFrames={CARTA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Carta3D720" component={CartaShort} durationInFrames={CARTA_FRAMES} fps={30} width={720} height={1280} />
     <Composition id="EliasVirada" component={EliasVirada} durationInFrames={ELIAS_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
