@@ -48,3 +48,7 @@ shorts/*/seg*.mp4
 shorts/*/mudo.mp4
 shorts/*/mix.wav
 shorts/*/segs.txt
+
+# video3d (Remotion)
+shorts/video3d/node_modules/
+shorts/video3d/out/

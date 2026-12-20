@@ -1,0 +1,26 @@
+{
+  "name": "lamparina-video3d",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Videos 3D (Remotion + three.js) do canal Lamparina",
+  "scripts": {
+    "estudio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts",
+    "teste": "remotion render src/index.ts Demo out/demo.mp4"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2"
+  }
+}
