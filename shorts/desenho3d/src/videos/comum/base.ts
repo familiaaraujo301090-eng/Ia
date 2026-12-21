@@ -78,7 +78,9 @@ export const onibus = () => {
   g.add(mesh(box(10, 1.0, 2.5), am, V(0, 0.95, 0), { cast: true }));
   g.add(mesh(box(10, 0.5, 2.5), am, V(0, 2.85, 0), { cast: true }));
   g.add(mesh(box(10, 0.35, 2.5), toon("#c8402a"), V(0, 1.27, 0.0)));
-  for (let x = -5; x <= 5.01; x += 1.66) g.add(mesh(box(0.16, 1.2, 2.5), am, V(x, 2.0, 0), { cast: true }));
+  for (let x = -5; x <= 5.01; x += 1.66) for (const z of [-1.2, 1.2]) g.add(mesh(box(0.16, 1.2, 0.1), am, V(x, 2.0, z), { cast: true }));
+  for (const z of [-1.0, 1.0]) g.add(mesh(box(0.1, 1.2, 0.5), am, V(5.0, 2.0, z), { cast: true }));
+  g.add(mesh(box(0.1, 1.2, 0.3), am, V(-5.0, 2.0, 0), { cast: true }));
   const vidro = new THREE.MeshToonMaterial({ color: "#bfe2f5", transparent: true, opacity: 0.22, gradientMap: gradMap, depthWrite: false });
   for (const z of [-1.24, 1.24]) g.add(mesh(box(9.9, 1.15, 0.02), vidro, V(0, 2.0, z), { noink: true }));
   g.add(mesh(box(0.02, 1.15, 2.4), vidro, V(5.05, 2.0, 0), { noink: true }));
@@ -86,8 +88,8 @@ export const onibus = () => {
   for (const z of [-0.8, 0.8]) g.add(mesh(new THREE.SphereGeometry(0.15, 12, 8), glow(2.2, 2.0, 1.6), V(5.02, 0.9, z), { noink: true }));
   for (let x = -4; x <= 3; x += 1.66) g.add(mesh(box(0.6, 0.12, 0.9), toon("#3a5a8a"), V(x, 1.5, -0.6)));
   // volante e painel do motorista
-  g.add(mesh(box(0.5, 0.5, 2.3), toon("#3a3a42"), V(4.7, 1.6, 0)));
-  const vol = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 24), escuro, V(4.35, 1.95, -0.6)); vol.rotation.y = Math.PI / 2; vol.rotation.x = 0.5; g.add(vol);
+  g.add(mesh(box(0.4, 0.3, 2.3), toon("#3a3a42"), V(4.8, 1.55, 0)));
+  const vol = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 24), escuro, V(4.4, 1.62, -0.6)); vol.rotation.y = Math.PI / 2; vol.rotation.x = 0.9; g.add(vol);
   // retrovisor
   g.add(mesh(box(0.08, 0.35, 0.22), escuro, V(5.2, 2.3, -1.45)));
   return g;
@@ -227,10 +229,13 @@ export type CasaOpts = { parede?: string; abajur?: boolean; sofa?: boolean; escr
 export const montarCasa = (R: THREE.Group, o: CasaOpts = {}) => {
   R.add(mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), toonTex(madeiraTex), V(0, 0, 0)));
   const parede = toonTex(paredeTex(o.parede));
-  R.add(mesh(box(14, 1.1, 0.2), parede, V(0, 0.55, -5)));
+  // parede do fundo com vão de porta (x -3.95..-2.85, até 2.2 m) e vão de janela (x 1.2..3.2, y 1.1..2.7)
   R.add(mesh(box(14, 1.6, 0.2), parede, V(0, 3.5, -5)));
-  R.add(mesh(box(5.8, 1.6, 0.2), parede, V(-1.6, 1.9, -5)));
-  R.add(mesh(box(3.8, 1.6, 0.2), parede, V(5.1, 1.9, -5)));
+  R.add(mesh(box(3.05, 2.7, 0.2), parede, V(-5.475, 1.35, -5)));
+  R.add(mesh(box(4.05, 2.7, 0.2), parede, V(-0.825, 1.35, -5)));
+  R.add(mesh(box(1.1, 0.5, 0.2), parede, V(-3.4, 2.45, -5)));
+  R.add(mesh(box(2.0, 1.1, 0.2), parede, V(2.2, 0.55, -5)));
+  R.add(mesh(box(3.8, 2.7, 0.2), parede, V(5.1, 1.35, -5)));
   for (const x of [1.2, 3.2]) R.add(mesh(box(0.12, 1.7, 0.3), toon("#2a2430"), V(x, 1.9, -5)));
   for (const y of [1.1, 2.7]) R.add(mesh(box(2.1, 0.12, 0.3), toon("#2a2430"), V(2.2, y, -5)));
   R.add(mesh(box(0.06, 1.6, 0.25), toon("#2a2430"), V(2.2, 1.9, -5)));

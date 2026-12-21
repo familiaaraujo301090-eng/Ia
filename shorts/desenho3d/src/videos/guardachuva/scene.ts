@@ -24,7 +24,7 @@ const SHOTS: Shot[] = [
   { id: 6, a: F(T.temporal), b: F(T.menos), light: "storm" },
   { id: 7, a: F(T.menos), b: F(T.cabo), light: "storm" },
   { id: 8, a: F(T.cabo), b: F(T.perdeu), light: "storm" },
-  { id: 9, a: F(T.perdeu), b: F(T.comenta), light: "golden" },
+  { id: 9, a: F(T.perdeu), b: F(T.comenta), light: "storm" },
   { id: 10, a: F(T.comenta), b: TOTAL + 999, light: "storm" },
 ];
 const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -38,11 +38,12 @@ const LEGENDAS: [number, string][] = [
 ];
 const ETIQUETA = textoTex(256, 96, "#f3ead6", [{ txt: "Elias", y: 66, font: "italic 700 54px Georgia, serif", cor: "#24306a" }]);
 
-const EP = V(PX + 2.4, 0.18, -10.5);    // Elias no ponto
+const EP = V(PX + 2.4, 0.18, -10.2);    // Elias no ponto
 const SP = V(PX + 3.55, 0.18, -10.5);   // o estranho
 
 class Mundo {
-  root = new THREE.Group(); palco = new Palco(); fig: Figurantes; chuva: Chuva;
+  root = new THREE.Group(); palco = new Palco(); fig: Figurantes; chuva: Chuva; manta = new THREE.Group();
+  corredores: Char[] = [];
   elias: Char; estranho: Char; avo: Char; bebe: Char; gc = guardaChuva("#c8323f"); gcAvo = guardaChuva("#c8323f"); etiqueta: THREE.Mesh; lamp = lamparina();
   cam = fazerCamera(KEYS, CUTS, KICKS, shotAt);
   constructor() {
@@ -50,11 +51,14 @@ class Mundo {
     R.add(this.palco.root);
     montarRua(R);
     this.fig = new Figurantes(R); this.chuva = new Chuva(R);
+    for (const l of [{ shirt: "#e0703a", skin: "#f1c7a0", hat: "cap" as const, hatCol: "#2a2730" }, { shirt: "#3aa0a0", skin: "#8a5a3a", hat: "bun" as const, hair: "#1a1410", skirt: true },
+      { shirt: "#f2c14e", skin: "#c99067", hat: "hair" as const, hair: "#3a2418" }, { shirt: "#c8323f", skin: "#6e432a", hat: "curly" as const, hair: "#1a1410" }]) { const c = new Char(l); this.corredores.push(c); R.add(c.root); }
     this.elias = new Char(ELIAS); R.add(this.elias.root);
     this.estranho = new Char({ shirt: "#1d1b22", skin: "#c99067", hat: "top", hatCol: "#141218", collar: true, tie: "#5a2a6a" }); R.add(this.estranho.root);
     this.avo = new Char({ shirt: "#7a5aa0", skin: "#a8693e", hat: "bun", hair: "#3a2a22", skirt: true, scale: 0.95 }); R.add(this.avo.root);
     this.bebe = new Char({ shirt: "#bfe2f5", skin: "#a8693e", hat: "hair", hair: "#2a1d18", scale: 0.32 }); R.add(this.bebe.root);
-    R.add(this.gc, this.gcAvo);
+    R.add(this.gc, this.gcAvo, this.manta);
+    const mt = mesh(new THREE.CapsuleGeometry(0.13, 0.22, 6, 14), new THREE.MeshToonMaterial({ color: "#bfe2f5" }), V(0, 0, 0), { cast: true }); mt.rotation.z = Math.PI / 2 - 0.3; this.manta.add(mt);
     this.etiqueta = mesh(new THREE.PlaneGeometry(0.1, 0.038), toonTex(ETIQUETA), V(0, 0.2, 0.017), { noink: true });
     this.gc.add(this.etiqueta);
     const et2 = mesh(new THREE.PlaneGeometry(0.1, 0.038), toonTex(ETIQUETA), V(0, 0.2, 0.017), { noink: true }); this.gcAvo.add(et2);
@@ -75,8 +79,16 @@ class Mundo {
     const flash = s.id === 9 ? false : false;
     void flash;
     this.fig.update(t, f, s.id !== 9 && s.id !== 8, s.id === 6 || s.id === 7 || s.id === 10 ? 2.3 : 1);
-    E.root.visible = s.id !== 9; S.root.visible = s.id <= 3 || (s.id === 10 && t > T.amanha); A.root.visible = s.id === 9; B.root.visible = s.id === 9;
-    this.gcAvo.visible = s.id === 9;
+    E.root.visible = s.id !== 9;
+    this.corredores.forEach((c, i) => {
+      const on = s.id === 6 && t > T.temporal + 0.6;
+      c.root.visible = on;
+      if (!on) return;
+      const x = PX - 9 + ((t - T.temporal) * (3.2 + i * 0.35) + i * 2.3) % 15;
+      c.root.position.set(x, 0.18, -12.6 + (i % 2) * 0.9 + (i > 1 ? 1.4 : 0)); c.root.rotation.y = Math.PI / 2;
+      c.pose({ t, walk: t * 3.2 + i * 0.3, stride: 1.4, face: "shock", blink: 0, fwdL: 2.6, fwdR: 2.6, elbowL: 2.0, elbowR: 2.0, armL: 0.5, armR: 0.5, lean: -0.18 });
+    }); S.root.visible = s.id <= 3 || (s.id === 10 && t > T.amanha); A.root.visible = s.id === 9; B.root.visible = s.id === 9;
+    this.gcAvo.visible = s.id === 9; this.manta.visible = s.id === 9;
     // ---------------- Elias
     let aberto = 0, naMao = true, debaixo = false;
     if (s.id <= 4) {
@@ -132,8 +144,10 @@ class Mundo {
       A.root.position.set(PX + 3.4 + sai * 3.5, 0.18, -10.6 + sai * 0.3); A.root.rotation.y = sai > 0.02 ? Math.PI / 2 : 0.1;
       A.pose({ t, walk: sai > 0.02 && sai < 1 ? t * 1.6 : undefined, face: "smile", blink: piscar(f, 3), fwdL: 1.1, fwdR: 1.1, elbowL: 1.6, elbowR: 1.6, armL: -0.2, armR: -0.2, nod: 0.25 });
       A.root.updateMatrixWorld(true);
-      const colo = A.armL.tip.getWorldPosition(V(0, 0, 0)).add(A.armR.tip.getWorldPosition(V(0, 0, 0))).multiplyScalar(0.5);
-      B.root.position.copy(colo).add(V(0, 0.02, 0)); B.root.rotation.set(-Math.PI / 2 + 0.3, A.root.rotation.y, 0, "YXZ");
+      const fr = V(Math.sin(A.root.rotation.y), 0, Math.cos(A.root.rotation.y));
+      const colo = A.root.position.clone().addScaledVector(fr, 0.27).add(V(0, 1.02, 0));
+      this.manta.position.copy(colo); this.manta.rotation.set(0, A.root.rotation.y, 0);
+      B.root.position.copy(colo).addScaledVector(fr, 0.05).add(V(0, -0.32, 0)); B.root.rotation.set(0, A.root.rotation.y, 0);
       B.pose({ t, face: t > T.nasceu ? "smile" : "neutral", blink: t > T.nasceu ? 0 : 1 });
       this.gcAvo.position.set(PX + 4.5, ASSENTO + 0.02, -11.35); this.gcAvo.rotation.set(0, 0, Math.PI / 2); (this.gcAvo.userData.abrir as (s: number) => void)(0);
     }
@@ -173,8 +187,8 @@ const KEYS: Record<number, Key[]> = {
     { t: 12.38, pos: [PX + 5.8, 1.55, -7.8], look: [PX + 3.0, 1.2, -10.5], fov: 38 },
   ],
   5: [
-    { t: 12.38, pos: [PX + 3.6, 0.95, -9.1], look: [PX + 2.4, 2.6, -11], fov: 44 },
-    { t: 14.76, pos: [PX + 3.5, 0.95, -9.3], look: [PX + 2.4, 2.8, -11], fov: 40 },
+    { t: 12.38, pos: [PX + 2.9, 0.95, -7.6], look: [PX + 2.4, 2.3, -10.5], fov: 48 },
+    { t: 14.76, pos: [PX + 2.85, 0.95, -7.9], look: [PX + 2.4, 2.4, -10.5], fov: 44 },
   ],
   6: [
     { t: 14.76, pos: [PX - 2, 2.6, 1.0], look: [PX + 2, 1.2, -10], fov: 48 },
@@ -198,8 +212,8 @@ const KEYS: Record<number, Key[]> = {
     { t: 31.1, pos: [PX + 3.6, 1.55, -8.9], look: [PX + 3.4, 1.3, -10.6], fov: 34 },
     { t: 31.2, pos: [PX - 1.5, 1.8, -6.0], look: [PX + 4, 1.2, -10.8], fov: 44 },
     { t: 34.5, pos: [PX - 0.5, 1.8, -6.4], look: [PX + 5.5, 1.2, -10.6], fov: 42 },
-    { t: 34.54, pos: [PX + 7.6, 1.5, -9.6], look: [PX + 6.9, 1.15, -10.3], fov: 32 },
-    { t: 36.28, pos: [PX + 7.55, 1.45, -9.75], look: [PX + 6.9, 1.15, -10.3], fov: 28 },
+    { t: 34.54, pos: [PX + 8.6, 1.45, -9.4], look: [PX + 6.9, 1.2, -10.3], fov: 30 },
+    { t: 36.28, pos: [PX + 8.4, 1.42, -9.55], look: [PX + 6.9, 1.2, -10.3], fov: 26 },
   ],
   10: [
     { t: 36.28, pos: [PX + 2.4, 1.6, -7.6], look: [PX + 2.4, 1.6, -10.5], fov: 36 },

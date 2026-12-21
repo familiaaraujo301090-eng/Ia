@@ -5,10 +5,14 @@ import { fazerShort } from "./comum/Short";
 import { Historia } from "./comum/base";
 import { LIGACAO } from "./ligacao/scene";
 import { GUARDACHUVA } from "./guardachuva/scene";
+import { PRATO } from "./prato/scene";
+import { MOTORISTA } from "./motorista/scene";
 
 const LISTA: [string, Historia][] = [
   ["Ligacao3D", LIGACAO],
   ["GuardaChuva3D", GUARDACHUVA],
+  ["Prato3D", PRATO],
+  ["Motorista3D", MOTORISTA],
 ];
 export const Historias: React.FC = () => (
   <>
